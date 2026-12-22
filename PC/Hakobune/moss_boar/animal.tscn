@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="SpriteFrames" path="res://moss_boar/moss_boar.tres" id="1_koke"]
+
+[node name="MossBoar" type="AnimatedSprite2D"]
+texture_filter = 1
+sprite_frames = ExtResource("1_koke")
+animation = &"idle_SE"
+centered = false
+offset = Vector2(-32, -56)

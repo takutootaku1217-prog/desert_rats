@@ -1,0 +1,104 @@
+{
+  "version": 2,
+  "body_cell": [
+    160,
+    128
+  ],
+  "fx_cell": [
+    160,
+    144
+  ],
+  "direction_order": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "actor_origin": [
+    64,
+    100
+  ],
+  "body_poses": 8,
+  "fps": 24,
+  "hold_ticks": [
+    4,
+    3,
+    6,
+    1,
+    3,
+    2,
+    2,
+    3
+  ],
+  "timeline": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3,
+    4,
+    4,
+    4,
+    5,
+    5,
+    6,
+    6,
+    7,
+    7,
+    7
+  ],
+  "impact_frame_zero_based": 14,
+  "impact_by_direction": {
+    "S": [
+      52,
+      116
+    ],
+    "SE": [
+      87,
+      111
+    ],
+    "E": [
+      103,
+      96
+    ],
+    "NE": [
+      94,
+      79
+    ],
+    "N": [
+      98,
+      75
+    ],
+    "SW": [
+      40,
+      111
+    ],
+    "W": [
+      24,
+      96
+    ],
+    "NW": [
+      33,
+      79
+    ]
+  },
+  "mirror_directions": {
+    "SW": "SE",
+    "W": "E",
+    "NW": "NE"
+  },
+  "rock_is_preview_only": true
+}

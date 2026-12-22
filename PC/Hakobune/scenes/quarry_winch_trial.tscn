@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/quarry_gather_trial.gd" id="1"]
+
+[node name="QuarryWinchTrial" type="Node"]
+script = ExtResource("1")
+start_town_economy = true
+start_spear_craft = true
+start_upgrade = true
+start_armor_goal = true
+start_winch = true

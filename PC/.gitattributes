@@ -1,0 +1,10 @@
+*.webp binary
+*.vwr binary
+*.zip binary
+*.dunes binary
+*.otf binary
+*.ogg binary
+*.ctex binary
+
+# Godot writes an empty line when the generated [params] section has no entries.
+*.import whitespace=-blank-at-eof

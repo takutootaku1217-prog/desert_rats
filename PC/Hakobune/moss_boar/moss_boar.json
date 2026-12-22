@@ -1,0 +1,52 @@
+{
+  "id": "moss_boar",
+  "label": "コケイノシシ",
+  "cell": [
+    64,
+    64
+  ],
+  "anchor": [
+    32,
+    56
+  ],
+  "columns": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "actions": {
+    "idle": {
+      "rows": 1,
+      "fps": 1
+    },
+    "walk": {
+      "rows": 4,
+      "fps": 7
+    }
+  },
+  "default": "idle_SE",
+  "shadow": {
+    "offset": [
+      0,
+      -4
+    ],
+    "radii": [
+      15,
+      6.3
+    ],
+    "rgba": "#30213285"
+  },
+  "journey_per_walk_cycle_xy": [
+    16,
+    9.033
+  ],
+  "elevation_degrees": 34.37212791915244,
+  "projection": "orthographic",
+  "texture_filter": "nearest",
+  "events": []
+}

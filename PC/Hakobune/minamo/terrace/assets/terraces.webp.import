@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://kr1nsystpwpr"
+path="res://.godot/imported/terraces.webp-a4259bc56cb2fc98031c7f6d47c68354.image"
+
+[deps]
+
+source_file="res://minamo/terrace/assets/terraces.webp"
+dest_files=["res://.godot/imported/terraces.webp-a4259bc56cb2fc98031c7f6d47c68354.image"]
+
+[params]
+

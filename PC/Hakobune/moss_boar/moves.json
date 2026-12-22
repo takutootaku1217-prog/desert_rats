@@ -1,0 +1,123 @@
+{
+  "id": "moss_boar",
+  "label": "コケイノシシ",
+  "cell": [
+    80,
+    80
+  ],
+  "anchor": [
+    40,
+    64
+  ],
+  "columns": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "NW",
+    "W",
+    "SW"
+  ],
+  "actions": {
+    "idle": {
+      "rows": 1,
+      "fps": 1,
+      "file_cell": [
+        64,
+        64
+      ],
+      "file_pivot": [
+        32,
+        56
+      ],
+      "loop": true
+    },
+    "walk": {
+      "rows": 4,
+      "fps": 7,
+      "file_cell": [
+        64,
+        64
+      ],
+      "file_pivot": [
+        32,
+        56
+      ],
+      "loop": true
+    },
+    "sniff": {
+      "rows": 16,
+      "fps": 12,
+      "file_cell": [
+        80,
+        80
+      ],
+      "file_pivot": [
+        40,
+        64
+      ],
+      "loop": false
+    },
+    "dig": {
+      "rows": 20,
+      "fps": 12,
+      "file_cell": [
+        80,
+        80
+      ],
+      "file_pivot": [
+        40,
+        64
+      ],
+      "loop": false
+    },
+    "startle": {
+      "rows": 12,
+      "fps": 12,
+      "file_cell": [
+        80,
+        80
+      ],
+      "file_pivot": [
+        40,
+        64
+      ],
+      "loop": false
+    }
+  },
+  "default": "idle_SE",
+  "shadow": {
+    "offset": [
+      0,
+      -4
+    ],
+    "radii": [
+      15,
+      6.3
+    ],
+    "rgba": "#30213285"
+  },
+  "journey_per_walk_cycle_xy": [
+    16,
+    9.033
+  ],
+  "elevation_degrees": 34.37212791915244,
+  "projection": "orthographic",
+  "texture_filter": "nearest",
+  "events": [
+    {
+      "animation": "dig",
+      "frame": 6,
+      "cue": "soil",
+      "visual_only": true
+    },
+    {
+      "animation": "dig",
+      "frame": 13,
+      "cue": "soil",
+      "visual_only": true
+    }
+  ],
+  "sequence": "Direction columns, time rows. All events zero-based. Only idle and walk loop. No root motion in the new clips."
+}
