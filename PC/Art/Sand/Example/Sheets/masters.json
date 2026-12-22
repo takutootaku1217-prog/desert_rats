@@ -1,0 +1,52 @@
+{
+  "aogami_hd_pose": {
+    "cell": [
+      896,
+      896
+    ],
+    "columns": 4,
+    "frames": [
+      "aogami_N",
+      "aogami_NE",
+      "aogami_E",
+      "aogami_SE",
+      "aogami_S",
+      "aogami_SW",
+      "aogami_W",
+      "aogami_NW"
+    ],
+    "margin": 61,
+    "pivot": [
+      448.0,
+      628.0
+    ],
+    "rows": 2,
+    "suffix": "",
+    "units_per_pixel": 1.0
+  },
+  "aogami_hd_shadow_pose": {
+    "cell": [
+      896,
+      896
+    ],
+    "columns": 4,
+    "frames": [
+      "aogami_N",
+      "aogami_NE",
+      "aogami_E",
+      "aogami_SE",
+      "aogami_S",
+      "aogami_SW",
+      "aogami_W",
+      "aogami_NW"
+    ],
+    "margin": 117,
+    "pivot": [
+      448.0,
+      628.0
+    ],
+    "rows": 2,
+    "suffix": "_s",
+    "units_per_pixel": 1.6428571428571428
+  }
+}

@@ -5,14 +5,16 @@ signal back
 const Cast = preload("res://minamo_cast/cast.gd")
 const Port = preload("res://minamo_cast/quay.gd")
 const Coach = preload("res://scripts/hull/coach.gd")
+const Wolf = preload("res://dunes/aogami/book.gd")
+const Grove = preload("res://dunes/field/grove.webp")
 const Sand = preload("res://dunes/Wild/pages.gd")
 const Quay = preload("res://assets/canal/quay.webp")
 const Mill = preload("res://assets/canal/mill.png")
 const Pier = preload("res://assets/canal/pier.png")
 const City = preload("res://cabin/city.jpg")
 const Valley = preload("res://dunes/field/Valley.png")
-const Body = preload("res://minamo/ui/Sans.otf")
-const Title = preload("res://minamo/ui/Serif.otf")
+const Body = preload("res://dunes/aogami/Sans.otf")
+const Title = preload("res://dunes/aogami/Serif.otf")
 const Ink = Color("0b232c")
 const Navy = Color("102f39")
 const Cream = Color("fff1d3")
@@ -20,9 +22,9 @@ const Gold = Color("ffd27c")
 const Soft = Color("c2d8d6")
 const Tile = Color("214651")
 const Teal = Color("a8efd9")
-const Names = ["はじまりの街","水輪市ミナモ","港の仲間帳","砂原の三種"]
-const Tips = ["", "水車の街を歩く", "黄色目と 4 体のロボット", "ザグラ・ハネリ・トゲラ"]
-const Areas = [Rect2(0,0,1280,364), Rect2(36,390,388,242), Rect2(446,390,388,242), Rect2(856,390,388,242)]
+const Names = ["はじまりの街","水輪市ミナモ","港の仲間帳","砂原の三種","アオガミオオカミ"]
+const Tips = ["", "水車の街を歩く", "黄色目と 4 体のロボット", "ザグラ・ハネリ・トゲラ","風の匂いを追う森の狼"]
+const Areas = [Rect2(0,0,1280,364), Rect2(36,390,288,242), Rect2(342,390,288,242), Rect2(648,390,288,242), Rect2(954,390,288,242)]
 var selected := 0
 var waiting := -1
 var warning := ""
@@ -33,6 +35,7 @@ var next := 0.0
 var down := -1
 var port = Port.new()
 var beasts = Sand.new()
+var wolf = Wolf.new()
 var gradient := GradientTexture2D.new()
 var tiles := {}
 
@@ -59,6 +62,7 @@ func refresh(prev: int, used: Array) -> void:
 
 func _exit_tree() -> void:
 	beasts.close()
+	wolf.close()
 
 func _process(dt: float) -> void:
 	t += minf(dt, .1)
@@ -67,7 +71,7 @@ func _process(dt: float) -> void:
 		queue_redraw()
 
 func _hit(point: Vector2) -> int:
-	for i in 4:
+	for i in Areas.size():
 		if Areas[i].has_point(point): return i
 	return -1
 
@@ -75,10 +79,10 @@ func _input(e: InputEvent) -> void:
 	if not is_visible_in_tree() or waiting >= 0: return
 	if e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
-			KEY_1,KEY_2,KEY_3,KEY_4: chosen.emit(e.keycode - KEY_1)
+			KEY_1,KEY_2,KEY_3,KEY_4,KEY_5: chosen.emit(e.keycode - KEY_1)
 			KEY_ESCAPE: back.emit()
-			KEY_RIGHT,KEY_TAB: selected = (selected+1)%4
-			KEY_LEFT: selected = posmod(selected-1,4)
+			KEY_RIGHT,KEY_TAB: selected = (selected+1)%Areas.size()
+			KEY_LEFT: selected = posmod(selected-1,Areas.size())
 			KEY_UP: selected = 0
 			KEY_DOWN: selected = 1 if selected==0 else selected
 			KEY_ENTER,KEY_KP_ENTER,KEY_SPACE: chosen.emit(selected)
@@ -150,11 +154,11 @@ func _crew(rect: Rect2) -> void:
 	draw_rect(rect,Color("f7e5bd"))
 	for y in 4:
 		draw_line(rect.position+Vector2(0,y*35+9),rect.position+Vector2(rect.size.x,y*35+9),Color("90643424"))
-	for j in 10:
+	for j in 7:
 		draw_line(rect.position+Vector2(j*40+19,0),rect.position+Vector2(j*40+19,rect.size.y),Color("90643424"))
 	for k in 5:
-		var at := rect.position+Vector2([191,112,268,45,342][k],[118,112,112,107,109][k])
-		var sz: float = [1.03,.88,.85,.75,.82][k]
+		var at := rect.position+Vector2([141,81,203,32,252][k],[122,96,94,115,116][k])
+		var sz: float = [.86,.69,.66,.56,.62][k]
 		port.painter.draw_at(self,k,at,3 if k<2 or k==3 else 5,2,fposmod(t/Cast.ACT[k]+k*.14,1.),sz,true)
 
 func _wild(rect: Rect2) -> void:
@@ -162,9 +166,16 @@ func _wild(rect: Rect2) -> void:
 	var group := []
 	for i in 3:
 		var phase := floori(fposmod(t/beasts.period(i,1)+.21*i,1.)*16.)
-		group.append({"i":i,"d":[3,4,5][i],"p":rect.position+Vector2([71,194,310][i],[106,102,101][i]),"width":float([149,124,138][i]),"m":1,"n":phase})
+		group.append({"i":i,"d":[3,4,5][i],"p":rect.position+Vector2([52,145,232][i],[98,94,95][i]),"width":float([110,97,103][i]),"m":1,"n":phase})
 	for shade in [true,false]:
 		for a in group:beasts.draw_actor(self,a,shade,false)
+
+func _grove(rect: Rect2) -> void:
+	draw_texture_rect_region(Grove,rect,Rect2(493,340,282,137))
+	var frame := floori(fposmod(t/wolf.period(0,1),1.)*16.)
+	var a := {"i":0,"d":5,"p":rect.position+Vector2(137,93),"width":147.,"m":1,"n":frame}
+	wolf.draw_actor(self,a,true,false)
+	wolf.draw_actor(self,a,false,false)
 
 func _card(i: int) -> void:
 	var rect: Rect2 = Areas[i]
@@ -172,29 +183,30 @@ func _card(i: int) -> void:
 	var active := selected==i
 	var edge := Gold if active else Color("55757b")
 	_box(rect,Tile if active else Navy,edge,9,2)
-	var image_rect := Rect2(p+Vector2(3,3),Vector2(382,137))
+	var image_rect := Rect2(p+Vector2(3,3),Vector2(282,137))
 	match i:
 		1:_frame(City,image_rect,Vector2(.50,.45))
 		2:_crew(image_rect)
 		3:_wild(image_rect)
-	draw_rect(Rect2(p+Vector2(2,140),Vector2(384,2)),edge)
-	_box(Rect2(p+Vector2(19,162),Vector2(32,32)),Gold if active else Color("315965"),Color.TRANSPARENT,5)
-	_text(str(i+1),p.x+29,p.y+185,18,Ink if active else Cream)
-	_text(Names[i],p.x+64,p.y+187,25,Gold if active else Cream,true)
-	_text(Tips[i],p.x+64,p.y+218,17,Soft)
-	if i in opened:_text("再開",p.x+321,p.y+186,17,Teal)
-	else:_text("→",p.x+338,p.y+186,21,Gold)
+		4:_grove(image_rect)
+	draw_rect(Rect2(p+Vector2(2,140),Vector2(284,2)),edge)
+	_box(Rect2(p+Vector2(15,162),Vector2(32,32)),Gold if active else Color("315965"),Color.TRANSPARENT,5)
+	_text(str(i+1),p.x+25,p.y+185,18,Ink if active else Cream)
+	_text(Names[i],p.x+57,p.y+187,21 if i==4 else 23,Gold if active else Cream,true)
+	_text(Tips[i],p.x+57,p.y+218,16,Soft)
+	if i in opened:_text("再開",p.x+241,p.y+186,15,Teal)
+	else:_text("→",p.x+248,p.y+186,20,Gold)
 
 func _draw() -> void:
 	_harbour()
-	for i in range(1,4): _card(i)
+	for i in range(1,Areas.size()): _card(i)
 	if not warning.is_empty():
 		_text(warning,36,686,19,Gold)
 	else:
 		_box(Rect2(37,664,49,31),Navy,Color("638b8a"),5)
 		_text("F1",49,686,17,Gold)
 		_text("旅の入口に戻る",99,687,18,Soft)
-		_text("クリック または 1 ～ 4 で選択",336,686,17,Soft)
+		_text("クリック または 1 ～ 5 で選択",336,686,17,Soft)
 		_text("本編とミナモの所持品・セーブは別々です。",867,686,17,Soft)
 	if waiting >= 0:
 		draw_rect(Rect2(0,0,1280,720),Color("071920aa"))

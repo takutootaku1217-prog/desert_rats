@@ -1,0 +1,31 @@
+{
+  "png_cells": 1760,
+  "layers": {
+    "HD896": 8,
+    "hd_shadow": 8,
+    "field": 520,
+    "shadow": 520,
+    "HD512": 512,
+    "HD640": 96,
+    "turn_shadow": 96
+  },
+  "minimum_clearance_px": {
+    "HD896": 61,
+    "hd_shadow": 117,
+    "field": 5,
+    "shadow": 23,
+    "HD512": 15,
+    "HD640": 36,
+    "turn_shadow": 25
+  },
+  "hd_alpha_identical": 616,
+  "hd_shadows_identical": 104,
+  "spreadsheet_rows": 616,
+  "contact_positions": 1768,
+  "support_shadow_alpha_min": 246,
+  "support_body_alpha_min": 255,
+  "missing_shadow_probes": 0,
+  "missing_body_probes": 0,
+  "distinct_turn_masks": 96,
+  "distinct_base_images": 8
+}

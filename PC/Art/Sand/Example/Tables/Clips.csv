@@ -1,0 +1,6 @@
+﻿no,名前,unit,動き,clip,samples,dir_count,Blender_start,Blender_end,Godot_seconds,seconds_per_cell,forward_896,playback
+23,アオガミオオカミ,aogami,基本姿勢,pose,1,8,1,1,0.0,0.0,0,once
+23,アオガミオオカミ,aogami,待機,idle,16,8,50,65,2.56,0.16,0,loop
+23,アオガミオオカミ,aogami,移動,move,16,8,2,17,1.04,0.065,188.034,loop
+23,アオガミオオカミ,aogami,風の匂いを追う,act,32,8,18,49,2.56,0.08,-0.0,once
+23,アオガミオオカミ,aogami,全周鑑賞,turn,96,1,66,161,4.0,0.041667,0,loop

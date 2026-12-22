@@ -1,0 +1,4 @@
+*.csv -text whitespace=cr-at-eol
+*.blend binary
+*.sha256 text eol=lf
+START.txt -text whitespace=cr-at-eol

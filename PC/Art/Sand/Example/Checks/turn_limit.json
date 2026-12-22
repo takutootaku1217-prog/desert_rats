@@ -1,0 +1,90 @@
+{
+  "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "engine": "4.7.2-stable (official)",
+  "fps_cap": 60,
+  "os": "Linux",
+  "samples": [
+    {
+      "CPU_static_MiB": 33.9,
+      "HD_decodes": 10,
+      "avg_fps": 31.94,
+      "distinct_samples": 16,
+      "frames": 143,
+      "library_textures_MiB": 19.9,
+      "max_ms": 509.03,
+      "p95_ms": 78.07,
+      "scene": "close / idle",
+      "seconds": 4.477,
+      "skipped_steps": 0
+    },
+    {
+      "CPU_static_MiB": 34.2,
+      "HD_decodes": 0,
+      "avg_fps": 26.47,
+      "distinct_samples": 16,
+      "frames": 117,
+      "library_textures_MiB": 78.2,
+      "max_ms": 337.49,
+      "p95_ms": 78.89,
+      "scene": "grid / walk",
+      "seconds": 4.42,
+      "skipped_steps": 6
+    },
+    {
+      "CPU_static_MiB": 34.2,
+      "HD_decodes": 0,
+      "avg_fps": 19.73,
+      "distinct_samples": 30,
+      "frames": 87,
+      "library_textures_MiB": 111.3,
+      "max_ms": 307.11,
+      "p95_ms": 92.43,
+      "scene": "grid / scent",
+      "seconds": 4.409,
+      "skipped_steps": 3
+    },
+    {
+      "CPU_static_MiB": 34.2,
+      "HD_decodes": 0,
+      "avg_fps": 44.91,
+      "distinct_samples": 16,
+      "frames": 198,
+      "library_textures_MiB": 56.9,
+      "max_ms": 58.71,
+      "p95_ms": 36.87,
+      "scene": "scale / walk",
+      "seconds": 4.409,
+      "skipped_steps": 0
+    },
+    {
+      "CPU_static_MiB": 34.0,
+      "HD_decodes": 0,
+      "avg_fps": 46.13,
+      "distinct_samples": 16,
+      "frames": 203,
+      "library_textures_MiB": 28.9,
+      "max_ms": 76.56,
+      "p95_ms": 38.19,
+      "scene": "field / walk",
+      "seconds": 4.401,
+      "skipped_steps": 0
+    },
+    {
+      "CPU_static_MiB": 35.2,
+      "HD_decodes": 214,
+      "avg_fps": 42.2,
+      "distinct_samples": 96,
+      "frames": 186,
+      "library_textures_MiB": 72.4,
+      "max_ms": 52.77,
+      "p95_ms": 39.16,
+      "scene": "turn",
+      "seconds": 4.408,
+      "skipped_steps": 0
+    }
+  ],
+  "viewport": [
+    1280,
+    720
+  ]
+}

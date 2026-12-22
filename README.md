@@ -1,10 +1,10 @@
 # ハコ舟　｜　PC採用版
 
-[**PC採用版をダウンロード**](https://github.com/takutootaku1217-prog/desert_rats/archive/refs/heads/hakobune-pc.zip)　・　[**54秒の試遊動画**](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/screenshots/Trial-Wine.mp4)　・　[実画面18枚](PC/screenshots)
+[**PC採用版をダウンロード**](https://github.com/takutootaku1217-prog/desert_rats/archive/refs/heads/hakobune-pc.zip)　・　[**アオガミオオカミの動画**](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Art/Sand/Example/Media/Aogami.mp4)　・　[旅と街の試遊動画](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/screenshots/Trial-Wine.mp4)　・　[実画面](PC/screenshots)
 
-港で旅を始める。水輪市ミナモを歩く。仲間と砂原の三種を、同じ入口から見比べる。
+港で旅を始める。水輪市ミナモを歩く。仲間と砂原の三種、風の匂いを追う森の狼を、同じ入口から見比べる。
 
-![港と動く仲間を使った旅の入口。下段にミナモ、港の仲間帳、砂原の三種](PC/screenshots/start.jpg)
+![旅の入口。下段にミナモ、港の仲間帳、砂原の三種、アオガミオオカミ](PC/screenshots/five.jpg)
 
 ## PCで開く
 
@@ -22,6 +22,7 @@
 | **2** | [水輪市ミナモ](PC/screenshots/minamo.jpg) | クリックか **WASD** で歩く。**M** で[街の地図](PC/screenshots/town-map.jpg)から直接入店。木と果実は B で開始 |
 | **3** | [港の仲間帳](PC/screenshots/friends.jpg) | **G** で5人の8方向、**W** で移動、**E** で仕事、**Z** で[黄色目の原画と立体版](PC/screenshots/yellow.jpg)を比較 |
 | **4** | [砂原の三種](PC/screenshots/sand.jpg) | **G** で8方向、**Q** で待機、**W** で移動、**E** で固有動作。**F** で野外、**R** で[全周](PC/screenshots/turn.jpg) |
+| **5** | [アオガミオオカミ](PC/Art/Sand/Example/) | **G** で[8方向](PC/Art/Sand/Example/Media/Eight.jpg)、**W** で歩行、**E** で匂いを追う。**F** で森へ、**R** で96コマの全周 |
 
 本編とミナモは所持品・通貨・保存データが独立しています。F1 は一時中断です。終了前に本編の進み具合を残すには、街や駅の「記録と保存」を使ってください。以前の試作のセーブをコピーする必要はありません。
 
@@ -41,14 +42,20 @@
 
 [商店の売買](PC/screenshots/shop.jpg) ・ [整備車庫の性能比較](PC/screenshots/garage.jpg) ・ [装甲をつけた後](PC/screenshots/armor.jpg)
 
+## 風の匂いを追う森の狼
+
+![アオガミオオカミ。左に拡大した姿、右に同じ瞬間の等倍表示](PC/Art/Sand/Example/Media/StartWolf.jpg)
+
+[図鑑と8方向](PC/Art/Sand/Example/Media/Fieldbook.jpg)　・　[三種と等倍で比較](PC/Art/Sand/Example/Media/Comparison.png)　・　[制作手順と検証](PC/Art/Sand/Example/)　・　[Blender制作元](PC/Art/Sand/Example/aogami.blend)
+
 ## 港の5人と砂原の三種
 
 | 黄色目、ピコル、パンチ、キャリーボット、エコボット | ザグラ、ハネリ、トゲラ |
 | --- | --- |
 | ![5人の8方向](PC/screenshots/friends.jpg) | ![3体のセル塗りB版](PC/screenshots/sand.jpg) |
 
-港では **K** で仲間帳、**Y** で黄色目の原画と立体版を切り替えます。3体は観察用です。探索の敵配置、仲間の能力、戦闘ルールは変更していません。
+港では **K** で仲間帳、**Y** で黄色目の原画と立体版を切り替えます。砂原の三種とアオガミオオカミは観察用です。探索の敵配置、仲間の能力、戦闘ルールは変更していません。
 
 [採用素材・保存場所・動作検証](PC/README.md)　／　[Godotプロジェクト](PC/Hakobune)　／　[素材検査](PC/checks/verify_art.gd)　／　[砂原の三種・制作手順書](PC/Art/Sand/)
 
-このブランチは `hakobune-pc` です。既存の `main` と分け、PCで確認する版をここに置いています。掲載画像はすべて Godot の実行画面です。 動画は Windows x64 版を Linux の Wine 上で操作した記録です。
+このブランチは `hakobune-pc` です。既存の `main` と分け、PCで確認する版をここに置いています。このページのスクリーンショットは Godot の実行画面です。アオガミオオカミの動画は Linux の Godot 4.7.2 で、旅と街の動画は行き先が4つの時点の Windows x64 版を Linux の Wine で操作しました。Windows 11 実機での動作は未確認です。

@@ -1,0 +1,6 @@
+﻿unit,clip,frame,offset_local_x,offset_local_y,size,paw,event
+aogami,move,0,-84.7,-296.7676,0.32,fore.R,step
+aogami,move,4,71.148,124.1914,0.2688,rear.L,step
+aogami,move,8,84.7,-235.7836,0.32,fore.L,step
+aogami,move,12,-71.148,14.0814,0.2688,rear.R,step
+aogami,act,26,-84.7,-238.007,0.19,fore.R,step

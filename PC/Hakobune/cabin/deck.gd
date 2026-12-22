@@ -6,9 +6,10 @@ const SCENES = [
 	"res://scenes/quarry_winch_trial.tscn",
 	"res://minamo/Town.tscn",
 	"res://cabin/Friends.tscn",
-	"res://dunes/Room.tscn"
+	"res://dunes/Room.tscn",
+	"res://dunes/aogami/Room.tscn"
 ]
-const NAMES = ["はじまりの街と旅路", "水輪市ミナモ", "港の仲間帳", "砂原の三種"]
+const NAMES = ["はじまりの街と旅路", "水輪市ミナモ", "港の仲間帳", "砂原の三種", "アオガミオオカミ"]
 const DIMS = Vector2i(1280, 720)
 var menu
 var current := -1
@@ -143,6 +144,7 @@ func _pause_room() -> void:
 		r.actor.clear_keys()
 		r.actor.cancel_pointer()
 	if current == 2: r.actor.drag = false
+	if current == 4: r.actor.cancel_pointer()
 	r.paused = get_tree().paused
 	r.accumulate = Input.use_accumulated_input
 	r.view.gui_release_focus()

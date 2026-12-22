@@ -1,0 +1,65 @@
+﻿unit,clip,cell,Blender_frame_1,forward_896,forward_dot,flight_component,lowest_vertex_z,grounded_paws
+aogami,idle,0,50,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,idle,1,51,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,idle,2,52,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,idle,3,53,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,idle,4,54,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,idle,5,55,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,idle,6,56,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,idle,7,57,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,idle,8,58,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,idle,9,59,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,idle,10,60,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,idle,11,61,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,idle,12,62,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,idle,13,63,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,idle,14,64,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,idle,15,65,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,move,0,2,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L
+aogami,move,1,3,11.752125,2.151059,0.0,-0.0,fore.R rear.R fore.L
+aogami,move,2,4,23.50425,4.302117,0.0,-0.0,fore.R rear.R fore.L
+aogami,move,3,5,35.256375,6.453176,0.0,-0.0,fore.R rear.R
+aogami,move,4,6,47.0085,8.604234,0.0,-0.0,fore.R rear.R rear.L
+aogami,move,5,7,58.760625,10.755293,0.0,-0.0,fore.R rear.R rear.L
+aogami,move,6,8,70.51275,12.906352,0.0,-0.0,fore.R rear.R rear.L
+aogami,move,7,9,82.264875,15.05741,0.0,-0.0,fore.R rear.L
+aogami,move,8,10,94.017,17.208469,0.0,-0.0,fore.R fore.L rear.L
+aogami,move,9,11,105.769125,19.359527,0.0,-0.0,fore.R fore.L rear.L
+aogami,move,10,12,117.52125,21.510586,0.0,-0.0,fore.R fore.L rear.L
+aogami,move,11,13,129.273375,23.661645,0.0,-0.0,fore.L rear.L
+aogami,move,12,14,141.0255,25.812703,0.0,-0.0,rear.R fore.L rear.L
+aogami,move,13,15,152.777625,27.963762,0.0,-0.0,rear.R fore.L rear.L
+aogami,move,14,16,164.52975,30.11482,0.0,-0.0,rear.R fore.L rear.L
+aogami,move,15,17,176.281875,32.265879,0.0,-0.0,rear.R fore.L
+aogami,act,0,18,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,act,1,19,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,act,2,20,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,act,3,21,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,act,4,22,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,act,5,23,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,act,6,24,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,act,7,25,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,8,26,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,9,27,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,10,28,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,11,29,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,12,30,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,13,31,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,14,32,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,15,33,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,16,34,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,17,35,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,18,36,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,19,37,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,20,38,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,21,39,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,22,40,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,23,41,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,24,42,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,25,43,-0.0,-0.0,0.0,-0.0,rear.R fore.L rear.L
+aogami,act,26,44,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,act,27,45,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,act,28,46,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,act,29,47,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,act,30,48,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
+aogami,act,31,49,-0.0,-0.0,0.0,-0.0,fore.R rear.R fore.L rear.L
