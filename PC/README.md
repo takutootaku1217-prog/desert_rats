@@ -1,6 +1,6 @@
 # ハコ舟 PC採用版の引き継ぎ
 
-[遊び方と実画面に戻る](../README.md)　／　[起動するプロジェクト](Hakobune/project.godot)　／　[検査コード](checks/verify_art.gd)
+[遊び方と実画面に戻る](../README.md)　／　[起動するプロジェクト](Hakobune/project.godot)　／　[検査コード](checks/verify_art.gd)　／　[三種の画風を再現する手順](Art/Sand/)
 
 ## 採用したもの
 
@@ -52,3 +52,7 @@ godot --headless --path PC/Hakobune --script "$PWD/PC/checks/verify_art.gd"
 ```
 
 合格時の末尾は `PC_ART_END checks=9908 failed=0` です。Windows に書き出すには同じバージョンの書き出しテンプレートを入れ、エディターの「プロジェクト」→「エクスポート」→「Windows Desktop」を使います。`PC/build/Windows` に書き出した EXE と PCK をセットで扱ってください。再配布時には Godot と同梱フォントのライセンスを添付します。
+
+## 2026-12-22　野生生物の制作記録
+
+PC採用版 `45b5e53` を起点に三種のB版を調査しました。既存の仕様資料では図鑑の画風とゲームの8方向素材が別管理であることを確認しました。生息地・出現条件・能力は本作業の対象外です。[手順書と再現テスト](Art/Sand/)を追加し、前回のBlender原本3体から形状と姿勢を読み戻し、選んだ72枚のPNGを照合しました。

@@ -49,6 +49,6 @@
 
 港では **K** で仲間帳、**Y** で黄色目の原画と立体版を切り替えます。3体は観察用です。探索の敵配置、仲間の能力、戦闘ルールは変更していません。
 
-[採用素材・保存場所・動作検証](PC/README.md)　／　[Godotプロジェクト](PC/Hakobune)　／　[素材検査](PC/checks/verify_art.gd)
+[採用素材・保存場所・動作検証](PC/README.md)　／　[Godotプロジェクト](PC/Hakobune)　／　[素材検査](PC/checks/verify_art.gd)　／　[砂原の三種・制作手順書](PC/Art/Sand/)
 
 このブランチは `hakobune-pc` です。既存の `main` と分け、PCで確認する版をここに置いています。掲載画像はすべて Godot の実行画面です。 動画は Windows x64 版を Linux の Wine 上で操作した記録です。
