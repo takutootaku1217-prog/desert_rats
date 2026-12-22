@@ -1,14 +1,20 @@
 # ハコ舟　｜　PC採用版
 
-**港で旅を始める。水輪市ミナモを歩く。仲間と砂原の三種を、同じ画面で見比べる。**
+[**PC採用版をダウンロード**](https://github.com/takutootaku1217-prog/desert_rats/archive/refs/heads/hakobune-pc.zip)　・　[**54秒の試遊動画**](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/screenshots/Trial-Wine.mp4)　・　[実画面18枚](PC/screenshots)
+
+港で旅を始める。水輪市ミナモを歩く。仲間と砂原の三種を、同じ入口から見比べる。
 
 ![港と動く仲間を使った旅の入口。下段にミナモ、港の仲間帳、砂原の三種](PC/screenshots/start.jpg)
 
 ## PCで開く
 
-1. [PC採用版をZIPで入手](https://github.com/takutootaku1217-prog/desert_rats/archive/refs/heads/hakobune-pc.zip)し、新しいフォルダーに**すべて展開**します。
-2. Godot **4.7.2** の「インポート」から **[`PC/Hakobune/project.godot`](PC/Hakobune/project.godot)** を選び、初回の素材取り込み後に **F5** を押します。リポジトリ直下の `project.godot` は従来版の入口です。
-3. 絵をクリックするか、下の数字キーで開きます。**F1** で旅の入口に戻れます。もう一度選ぶと、その起動中は中断した場面から続きます。
+1. 上の ZIP を新しいフォルダーに**すべて展開**します。Windows 用の Godot **4.7.2** を使います。
+2. **すぐに遊ぶ場合**　手元の `Godot_v4.7.2-stable_win64.exe` を [`PC/Play-Windows.cmd`](PC/Play-Windows.cmd) にドラッグします。初回は画像の取り込みを待ってください。次回からダブルクリックで開きたい場合は、公式の Godot 実行ファイルを `PC` フォルダーに置けます。
+3. **編集する場合**　Godot の「インポート」から [`PC/Hakobune/project.godot`](PC/Hakobune/project.godot) を選び、取り込み後に **F5** を押します。リポジトリ直下の `project.godot` は従来版の入口です。
+
+[Godot 4.7.2 公式配布ページ](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable) から入手する場合は、Windows 版の ZIP も展開してから使います。Godot 本体はこのリポジトリに含めていません。
+
+ゲームが開いたら、絵をクリックするか下の数字キーで行き先を選びます。**F1** で旅の入口に戻れます。同じ起動中なら、選び直すと中断した場面から続きます。
 
 | キー | 行き先 | まず試すこと |
 | --- | --- | --- |
@@ -45,4 +51,4 @@
 
 [採用素材・保存場所・動作検証](PC/README.md)　／　[Godotプロジェクト](PC/Hakobune)　／　[素材検査](PC/checks/verify_art.gd)
 
-このブランチは `hakobune-pc` です。既存の `main` と分け、PCで確認する版をここに置いています。掲載画像はすべて Godot の実行画面です。
+このブランチは `hakobune-pc` です。既存の `main` と分け、PCで確認する版をここに置いています。掲載画像はすべて Godot の実行画面です。 動画は Windows x64 版を Linux の Wine 上で操作した記録です。

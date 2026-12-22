@@ -8,3 +8,7 @@
 
 # Godot writes an empty line when the generated [params] section has no entries.
 *.import whitespace=-blank-at-eof
+
+# Keep Windows command files usable in a GitHub source archive.
+*.cmd -text whitespace=cr-at-eol
+*.mp4 binary
