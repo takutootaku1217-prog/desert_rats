@@ -46,7 +46,7 @@
 
 ![アオガミオオカミ。左に拡大した姿、右に同じ瞬間の等倍表示](PC/Art/Sand/Example/Media/StartWolf.jpg)
 
-[図鑑と8方向](PC/Art/Sand/Example/Media/Fieldbook.jpg)　・　[三種と等倍で比較](PC/Art/Sand/Example/Media/Comparison.png)　・　[制作手順と検証](PC/Art/Sand/Example/)　・　[Blender制作元](PC/Art/Sand/Example/aogami.blend)
+[4秒で一周見る](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Art/Sand/Example/Media/Aogami-360.mp4)　・　[図鑑と8方向](PC/Art/Sand/Example/Media/Fieldbook.jpg)　・　[三種と等倍で比較](PC/Art/Sand/Example/Media/Comparison.png)　・　[制作手順と検証](PC/Art/Sand/Example/)　・　[Blender制作元](PC/Art/Sand/Example/aogami.blend)
 
 ## 港の5人と砂原の三種
 

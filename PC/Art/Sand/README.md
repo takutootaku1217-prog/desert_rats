@@ -2,6 +2,10 @@
 
 **実例**　この手順を整理した後に制作した [図鑑23番 アオガミオオカミ](Example/) では、初期造形から完成までの変化、[三種との等倍比較](Example/Media/Comparison.png)、[足元と動作の検証](Example/Checks/) を確認できます。PC採用版の入口では **4** が砂原の三種、**5** がこの狼です。
 
+[**4秒で狼を一周見る**](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Art/Sand/Example/Media/Aogami-360.mp4)　・　[**54秒のGodot操作映像**](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Art/Sand/Example/Media/Aogami.mp4)
+
+4秒の動画は全周の本体と影の透過シートを重ねた作画確認用です。255°から3.75°刻みで進み、真後ろで毛束の折り返し、真横で頬と鼻先のつながり、正面で左右の脚の幅を確認できます。元の96コマを毎秒24枚ずつ表示します。再作成には FFmpeg と Bash を使い、[Sheets](Example/Sheets/) に移動して `bash ../rebuild/turntable.sh ../check.mp4` を実行します。[作成スクリプト](Example/rebuild/turntable.sh) は同名の出力があると停止します。
+
 **採用見本は中央の B。** 通常倍率でザグラの角の抜け、ハネリの耳と後脚、トゲラの棘の根元を見ます。3体とも顔の向きが読めて、足が地面に付き、奥の脚が手前の脚より暗く見えます。この順で新しい1体を見比べます。
 
 ![巨樹の森床での比較。左は旧版、中央が採用B、右は筆跡を強めたC](visual/field.png)
