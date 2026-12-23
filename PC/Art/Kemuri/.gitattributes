@@ -1,0 +1,15 @@
+# Keep the hashes of downloaded archives, tests and editor sources unchanged.
+*.blend binary
+*.bin binary
+*.otf binary
+*.webp binary
+*.mp4 binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.cmd -text whitespace=cr-at-eol
+*.csv -text whitespace=cr-at-eol
+*.sha256 text eol=lf
+Lab/*.godot text eol=lf
+Lab/**/*.import text eol=lf
+Lab/**/*.uid text eol=lf

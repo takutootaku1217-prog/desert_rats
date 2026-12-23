@@ -1,0 +1,6 @@
+[
+  {"name":"煙","rate":0.96,"density":1.0,"hardness":0.58,"distortion":0.021,"glow":0.035,"particles":12,"rise":0.076,"sway":0.056,"inertia":1.00},
+  {"name":"炎","rate":1.75,"density":0.965,"hardness":0.74,"distortion":0.036,"glow":0.33,"particles":17,"rise":0.150,"sway":0.031,"inertia":0.70},
+  {"name":"霧","rate":0.55,"density":0.72,"hardness":0.15,"distortion":0.031,"glow":0.005,"particles":9,"rise":0.019,"sway":0.131,"inertia":0.91},
+  {"name":"水","rate":1.18,"density":0.98,"hardness":0.86,"distortion":0.018,"glow":0.095,"particles":7,"rise":0.027,"sway":0.051,"inertia":1.37}
+]

@@ -26,6 +26,14 @@
 
 本編とミナモは所持品・通貨・保存データが独立しています。F1 は一時中断です。終了前に本編の進み具合を残すには、街や駅の「記録と保存」を使ってください。以前の試作のセーブをコピーする必要はありません。
 
+## 図鑑31　ケムリウロの観察室
+
+[**3方式の同時再生**](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Art/Kemuri/Media/Compare.mp4)　・　[**8方向の動き**](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Art/Kemuri/Media/Directions.mp4)　・　[図解と実測](PC/Art/Kemuri/Review.pdf)　・　[制作手順と立体モデル](PC/Art/Kemuri/Studio/)
+
+[![紫の煙の奥で目が光る、ケムリウロの拡大と等倍](PC/Art/Kemuri/Media/Cover.jpg)](PC/Art/Kemuri/)
+
+この1体は[独立した試作](PC/Art/Kemuri/)です。展開した ZIP から **`PC/Art/Kemuri/Lab/project.godot`** を Godot 4.7.2 で開いて F5。**V → R** で7動作を比較し、**G** で8方向、**F** で森に移動します。PC版の入口と本編のセーブは従来どおりです。
+
 ## 鉱床の見分け方
 
 「翡翠の谷」の**自由探索**に入ってください。川のそばの赤茶の筋が入った岩が鉄の岩です。品物のアイコンは舟の在庫欄などに表示します。現地では岩そのものを選び、**ネズ吉　集める**を押すと採掘と運搬が始まります。
