@@ -1,5 +1,7 @@
 # ハコ舟　｜　PC採用版
 
+[**キャラクター図鑑**](PC/Characters/README.md)　・　[スマホで見るPDF](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Book.pdf)　・　[PCで向きを変える図鑑](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Viewer.zip)
+
 [**PC採用版をダウンロード**](https://github.com/takutootaku1217-prog/desert_rats/archive/refs/heads/hakobune-pc.zip)　・　[**アオガミオオカミの動画**](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Art/Sand/Example/Media/Aogami.mp4)　・　[旅と街の試遊動画](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/screenshots/Trial-Wine.mp4)　・　[実画面](PC/screenshots)
 
 港で旅を始める。水輪市ミナモを歩く。仲間と砂原の三種、風の匂いを追う森の狼を、同じ入口から見比べる。

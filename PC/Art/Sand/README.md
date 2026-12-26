@@ -95,7 +95,7 @@ Godot 4.7.2 で [PC/Hakobune/project.godot](../../Hakobune/project.godot) を開
 
 ## 原本からの再現テスト
 
-対象はPC採用版 `45b5e53e1d0eae5b174d7344992dfce64f26605c` の三種です。動かして見るだけなら上のPC版で足ります。制作工程を追試する場合は保管した **Dunes-Cel-Studio.zip** を使います。元のZIPやモデルの保存先には書き込みません。
+対象はPC採用版 `45b5e53e1d0eae5b174d7344992dfce64f26605c` の三種です。動かして見るだけなら上のPC版で足ります。制作工程を追試する場合は [**Dunes-Cel-Studio.zip**](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Source/Dunes-Cel-Studio.zip) を使います。元のZIPやモデルの保存先には書き込みません。
 
 Linux、Blender 4.3.2、Python 3.12 と NumPy、C++17、OpenMP、Embree 4 のヘッダーとライブラリ、zlib、libwebp を使用。ヘッダーが標準位置の外にある場合は `EMBREE_INCLUDE` に `embree4` の親フォルダーを指定します。
 

@@ -1,0 +1,773 @@
+[gd_resource type="SpriteFrames" load_steps=130 format=3]
+
+[ext_resource type="Texture2D" path="res://Mori17/walk_80.png" id="1_boar"]
+
+[sub_resource type="AtlasTexture" id="frame_S_00"]
+atlas = ExtResource("1_boar")
+region = Rect2(0, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_S_01"]
+atlas = ExtResource("1_boar")
+region = Rect2(80, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_S_02"]
+atlas = ExtResource("1_boar")
+region = Rect2(160, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_S_03"]
+atlas = ExtResource("1_boar")
+region = Rect2(240, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_S_04"]
+atlas = ExtResource("1_boar")
+region = Rect2(320, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_S_05"]
+atlas = ExtResource("1_boar")
+region = Rect2(400, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_S_06"]
+atlas = ExtResource("1_boar")
+region = Rect2(480, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_S_07"]
+atlas = ExtResource("1_boar")
+region = Rect2(560, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_S_08"]
+atlas = ExtResource("1_boar")
+region = Rect2(640, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_S_09"]
+atlas = ExtResource("1_boar")
+region = Rect2(720, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_S_10"]
+atlas = ExtResource("1_boar")
+region = Rect2(800, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_S_11"]
+atlas = ExtResource("1_boar")
+region = Rect2(880, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_S_12"]
+atlas = ExtResource("1_boar")
+region = Rect2(960, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_S_13"]
+atlas = ExtResource("1_boar")
+region = Rect2(1040, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_S_14"]
+atlas = ExtResource("1_boar")
+region = Rect2(1120, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_S_15"]
+atlas = ExtResource("1_boar")
+region = Rect2(1200, 0, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SE_00"]
+atlas = ExtResource("1_boar")
+region = Rect2(0, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SE_01"]
+atlas = ExtResource("1_boar")
+region = Rect2(80, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SE_02"]
+atlas = ExtResource("1_boar")
+region = Rect2(160, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SE_03"]
+atlas = ExtResource("1_boar")
+region = Rect2(240, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SE_04"]
+atlas = ExtResource("1_boar")
+region = Rect2(320, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SE_05"]
+atlas = ExtResource("1_boar")
+region = Rect2(400, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SE_06"]
+atlas = ExtResource("1_boar")
+region = Rect2(480, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SE_07"]
+atlas = ExtResource("1_boar")
+region = Rect2(560, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SE_08"]
+atlas = ExtResource("1_boar")
+region = Rect2(640, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SE_09"]
+atlas = ExtResource("1_boar")
+region = Rect2(720, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SE_10"]
+atlas = ExtResource("1_boar")
+region = Rect2(800, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SE_11"]
+atlas = ExtResource("1_boar")
+region = Rect2(880, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SE_12"]
+atlas = ExtResource("1_boar")
+region = Rect2(960, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SE_13"]
+atlas = ExtResource("1_boar")
+region = Rect2(1040, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SE_14"]
+atlas = ExtResource("1_boar")
+region = Rect2(1120, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SE_15"]
+atlas = ExtResource("1_boar")
+region = Rect2(1200, 80, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_E_00"]
+atlas = ExtResource("1_boar")
+region = Rect2(0, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_E_01"]
+atlas = ExtResource("1_boar")
+region = Rect2(80, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_E_02"]
+atlas = ExtResource("1_boar")
+region = Rect2(160, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_E_03"]
+atlas = ExtResource("1_boar")
+region = Rect2(240, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_E_04"]
+atlas = ExtResource("1_boar")
+region = Rect2(320, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_E_05"]
+atlas = ExtResource("1_boar")
+region = Rect2(400, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_E_06"]
+atlas = ExtResource("1_boar")
+region = Rect2(480, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_E_07"]
+atlas = ExtResource("1_boar")
+region = Rect2(560, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_E_08"]
+atlas = ExtResource("1_boar")
+region = Rect2(640, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_E_09"]
+atlas = ExtResource("1_boar")
+region = Rect2(720, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_E_10"]
+atlas = ExtResource("1_boar")
+region = Rect2(800, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_E_11"]
+atlas = ExtResource("1_boar")
+region = Rect2(880, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_E_12"]
+atlas = ExtResource("1_boar")
+region = Rect2(960, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_E_13"]
+atlas = ExtResource("1_boar")
+region = Rect2(1040, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_E_14"]
+atlas = ExtResource("1_boar")
+region = Rect2(1120, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_E_15"]
+atlas = ExtResource("1_boar")
+region = Rect2(1200, 160, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NE_00"]
+atlas = ExtResource("1_boar")
+region = Rect2(0, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NE_01"]
+atlas = ExtResource("1_boar")
+region = Rect2(80, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NE_02"]
+atlas = ExtResource("1_boar")
+region = Rect2(160, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NE_03"]
+atlas = ExtResource("1_boar")
+region = Rect2(240, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NE_04"]
+atlas = ExtResource("1_boar")
+region = Rect2(320, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NE_05"]
+atlas = ExtResource("1_boar")
+region = Rect2(400, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NE_06"]
+atlas = ExtResource("1_boar")
+region = Rect2(480, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NE_07"]
+atlas = ExtResource("1_boar")
+region = Rect2(560, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NE_08"]
+atlas = ExtResource("1_boar")
+region = Rect2(640, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NE_09"]
+atlas = ExtResource("1_boar")
+region = Rect2(720, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NE_10"]
+atlas = ExtResource("1_boar")
+region = Rect2(800, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NE_11"]
+atlas = ExtResource("1_boar")
+region = Rect2(880, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NE_12"]
+atlas = ExtResource("1_boar")
+region = Rect2(960, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NE_13"]
+atlas = ExtResource("1_boar")
+region = Rect2(1040, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NE_14"]
+atlas = ExtResource("1_boar")
+region = Rect2(1120, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NE_15"]
+atlas = ExtResource("1_boar")
+region = Rect2(1200, 240, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_N_00"]
+atlas = ExtResource("1_boar")
+region = Rect2(0, 320, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_N_01"]
+atlas = ExtResource("1_boar")
+region = Rect2(80, 320, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_N_02"]
+atlas = ExtResource("1_boar")
+region = Rect2(160, 320, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_N_03"]
+atlas = ExtResource("1_boar")
+region = Rect2(240, 320, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_N_04"]
+atlas = ExtResource("1_boar")
+region = Rect2(320, 320, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_N_05"]
+atlas = ExtResource("1_boar")
+region = Rect2(400, 320, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_N_06"]
+atlas = ExtResource("1_boar")
+region = Rect2(480, 320, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_N_07"]
+atlas = ExtResource("1_boar")
+region = Rect2(560, 320, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_N_08"]
+atlas = ExtResource("1_boar")
+region = Rect2(640, 320, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_N_09"]
+atlas = ExtResource("1_boar")
+region = Rect2(720, 320, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_N_10"]
+atlas = ExtResource("1_boar")
+region = Rect2(800, 320, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_N_11"]
+atlas = ExtResource("1_boar")
+region = Rect2(880, 320, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_N_12"]
+atlas = ExtResource("1_boar")
+region = Rect2(960, 320, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_N_13"]
+atlas = ExtResource("1_boar")
+region = Rect2(1040, 320, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_N_14"]
+atlas = ExtResource("1_boar")
+region = Rect2(1120, 320, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_N_15"]
+atlas = ExtResource("1_boar")
+region = Rect2(1200, 320, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NW_00"]
+atlas = ExtResource("1_boar")
+region = Rect2(0, 400, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NW_01"]
+atlas = ExtResource("1_boar")
+region = Rect2(80, 400, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NW_02"]
+atlas = ExtResource("1_boar")
+region = Rect2(160, 400, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NW_03"]
+atlas = ExtResource("1_boar")
+region = Rect2(240, 400, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NW_04"]
+atlas = ExtResource("1_boar")
+region = Rect2(320, 400, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NW_05"]
+atlas = ExtResource("1_boar")
+region = Rect2(400, 400, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NW_06"]
+atlas = ExtResource("1_boar")
+region = Rect2(480, 400, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NW_07"]
+atlas = ExtResource("1_boar")
+region = Rect2(560, 400, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NW_08"]
+atlas = ExtResource("1_boar")
+region = Rect2(640, 400, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NW_09"]
+atlas = ExtResource("1_boar")
+region = Rect2(720, 400, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NW_10"]
+atlas = ExtResource("1_boar")
+region = Rect2(800, 400, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NW_11"]
+atlas = ExtResource("1_boar")
+region = Rect2(880, 400, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NW_12"]
+atlas = ExtResource("1_boar")
+region = Rect2(960, 400, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NW_13"]
+atlas = ExtResource("1_boar")
+region = Rect2(1040, 400, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NW_14"]
+atlas = ExtResource("1_boar")
+region = Rect2(1120, 400, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_NW_15"]
+atlas = ExtResource("1_boar")
+region = Rect2(1200, 400, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_W_00"]
+atlas = ExtResource("1_boar")
+region = Rect2(0, 480, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_W_01"]
+atlas = ExtResource("1_boar")
+region = Rect2(80, 480, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_W_02"]
+atlas = ExtResource("1_boar")
+region = Rect2(160, 480, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_W_03"]
+atlas = ExtResource("1_boar")
+region = Rect2(240, 480, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_W_04"]
+atlas = ExtResource("1_boar")
+region = Rect2(320, 480, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_W_05"]
+atlas = ExtResource("1_boar")
+region = Rect2(400, 480, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_W_06"]
+atlas = ExtResource("1_boar")
+region = Rect2(480, 480, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_W_07"]
+atlas = ExtResource("1_boar")
+region = Rect2(560, 480, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_W_08"]
+atlas = ExtResource("1_boar")
+region = Rect2(640, 480, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_W_09"]
+atlas = ExtResource("1_boar")
+region = Rect2(720, 480, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_W_10"]
+atlas = ExtResource("1_boar")
+region = Rect2(800, 480, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_W_11"]
+atlas = ExtResource("1_boar")
+region = Rect2(880, 480, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_W_12"]
+atlas = ExtResource("1_boar")
+region = Rect2(960, 480, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_W_13"]
+atlas = ExtResource("1_boar")
+region = Rect2(1040, 480, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_W_14"]
+atlas = ExtResource("1_boar")
+region = Rect2(1120, 480, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_W_15"]
+atlas = ExtResource("1_boar")
+region = Rect2(1200, 480, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SW_00"]
+atlas = ExtResource("1_boar")
+region = Rect2(0, 560, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SW_01"]
+atlas = ExtResource("1_boar")
+region = Rect2(80, 560, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SW_02"]
+atlas = ExtResource("1_boar")
+region = Rect2(160, 560, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SW_03"]
+atlas = ExtResource("1_boar")
+region = Rect2(240, 560, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SW_04"]
+atlas = ExtResource("1_boar")
+region = Rect2(320, 560, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SW_05"]
+atlas = ExtResource("1_boar")
+region = Rect2(400, 560, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SW_06"]
+atlas = ExtResource("1_boar")
+region = Rect2(480, 560, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SW_07"]
+atlas = ExtResource("1_boar")
+region = Rect2(560, 560, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SW_08"]
+atlas = ExtResource("1_boar")
+region = Rect2(640, 560, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SW_09"]
+atlas = ExtResource("1_boar")
+region = Rect2(720, 560, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SW_10"]
+atlas = ExtResource("1_boar")
+region = Rect2(800, 560, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SW_11"]
+atlas = ExtResource("1_boar")
+region = Rect2(880, 560, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SW_12"]
+atlas = ExtResource("1_boar")
+region = Rect2(960, 560, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SW_13"]
+atlas = ExtResource("1_boar")
+region = Rect2(1040, 560, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SW_14"]
+atlas = ExtResource("1_boar")
+region = Rect2(1120, 560, 80, 80)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="frame_SW_15"]
+atlas = ExtResource("1_boar")
+region = Rect2(1200, 560, 80, 80)
+filter_clip = true
+
+[resource]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("frame_S_00")},
+{"duration": 1.0, "texture": SubResource("frame_S_01")},
+{"duration": 1.0, "texture": SubResource("frame_S_02")},
+{"duration": 1.0, "texture": SubResource("frame_S_03")},
+{"duration": 1.0, "texture": SubResource("frame_S_04")},
+{"duration": 1.0, "texture": SubResource("frame_S_05")},
+{"duration": 1.0, "texture": SubResource("frame_S_06")},
+{"duration": 1.0, "texture": SubResource("frame_S_07")},
+{"duration": 1.0, "texture": SubResource("frame_S_08")},
+{"duration": 1.0, "texture": SubResource("frame_S_09")},
+{"duration": 1.0, "texture": SubResource("frame_S_10")},
+{"duration": 1.0, "texture": SubResource("frame_S_11")},
+{"duration": 1.0, "texture": SubResource("frame_S_12")},
+{"duration": 1.0, "texture": SubResource("frame_S_13")},
+{"duration": 1.0, "texture": SubResource("frame_S_14")},
+{"duration": 1.0, "texture": SubResource("frame_S_15")}], "loop": true, "name": &"walk_S", "speed": 16.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("frame_SE_00")},
+{"duration": 1.0, "texture": SubResource("frame_SE_01")},
+{"duration": 1.0, "texture": SubResource("frame_SE_02")},
+{"duration": 1.0, "texture": SubResource("frame_SE_03")},
+{"duration": 1.0, "texture": SubResource("frame_SE_04")},
+{"duration": 1.0, "texture": SubResource("frame_SE_05")},
+{"duration": 1.0, "texture": SubResource("frame_SE_06")},
+{"duration": 1.0, "texture": SubResource("frame_SE_07")},
+{"duration": 1.0, "texture": SubResource("frame_SE_08")},
+{"duration": 1.0, "texture": SubResource("frame_SE_09")},
+{"duration": 1.0, "texture": SubResource("frame_SE_10")},
+{"duration": 1.0, "texture": SubResource("frame_SE_11")},
+{"duration": 1.0, "texture": SubResource("frame_SE_12")},
+{"duration": 1.0, "texture": SubResource("frame_SE_13")},
+{"duration": 1.0, "texture": SubResource("frame_SE_14")},
+{"duration": 1.0, "texture": SubResource("frame_SE_15")}], "loop": true, "name": &"walk_SE", "speed": 16.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("frame_E_00")},
+{"duration": 1.0, "texture": SubResource("frame_E_01")},
+{"duration": 1.0, "texture": SubResource("frame_E_02")},
+{"duration": 1.0, "texture": SubResource("frame_E_03")},
+{"duration": 1.0, "texture": SubResource("frame_E_04")},
+{"duration": 1.0, "texture": SubResource("frame_E_05")},
+{"duration": 1.0, "texture": SubResource("frame_E_06")},
+{"duration": 1.0, "texture": SubResource("frame_E_07")},
+{"duration": 1.0, "texture": SubResource("frame_E_08")},
+{"duration": 1.0, "texture": SubResource("frame_E_09")},
+{"duration": 1.0, "texture": SubResource("frame_E_10")},
+{"duration": 1.0, "texture": SubResource("frame_E_11")},
+{"duration": 1.0, "texture": SubResource("frame_E_12")},
+{"duration": 1.0, "texture": SubResource("frame_E_13")},
+{"duration": 1.0, "texture": SubResource("frame_E_14")},
+{"duration": 1.0, "texture": SubResource("frame_E_15")}], "loop": true, "name": &"walk_E", "speed": 16.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("frame_NE_00")},
+{"duration": 1.0, "texture": SubResource("frame_NE_01")},
+{"duration": 1.0, "texture": SubResource("frame_NE_02")},
+{"duration": 1.0, "texture": SubResource("frame_NE_03")},
+{"duration": 1.0, "texture": SubResource("frame_NE_04")},
+{"duration": 1.0, "texture": SubResource("frame_NE_05")},
+{"duration": 1.0, "texture": SubResource("frame_NE_06")},
+{"duration": 1.0, "texture": SubResource("frame_NE_07")},
+{"duration": 1.0, "texture": SubResource("frame_NE_08")},
+{"duration": 1.0, "texture": SubResource("frame_NE_09")},
+{"duration": 1.0, "texture": SubResource("frame_NE_10")},
+{"duration": 1.0, "texture": SubResource("frame_NE_11")},
+{"duration": 1.0, "texture": SubResource("frame_NE_12")},
+{"duration": 1.0, "texture": SubResource("frame_NE_13")},
+{"duration": 1.0, "texture": SubResource("frame_NE_14")},
+{"duration": 1.0, "texture": SubResource("frame_NE_15")}], "loop": true, "name": &"walk_NE", "speed": 16.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("frame_N_00")},
+{"duration": 1.0, "texture": SubResource("frame_N_01")},
+{"duration": 1.0, "texture": SubResource("frame_N_02")},
+{"duration": 1.0, "texture": SubResource("frame_N_03")},
+{"duration": 1.0, "texture": SubResource("frame_N_04")},
+{"duration": 1.0, "texture": SubResource("frame_N_05")},
+{"duration": 1.0, "texture": SubResource("frame_N_06")},
+{"duration": 1.0, "texture": SubResource("frame_N_07")},
+{"duration": 1.0, "texture": SubResource("frame_N_08")},
+{"duration": 1.0, "texture": SubResource("frame_N_09")},
+{"duration": 1.0, "texture": SubResource("frame_N_10")},
+{"duration": 1.0, "texture": SubResource("frame_N_11")},
+{"duration": 1.0, "texture": SubResource("frame_N_12")},
+{"duration": 1.0, "texture": SubResource("frame_N_13")},
+{"duration": 1.0, "texture": SubResource("frame_N_14")},
+{"duration": 1.0, "texture": SubResource("frame_N_15")}], "loop": true, "name": &"walk_N", "speed": 16.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("frame_NW_00")},
+{"duration": 1.0, "texture": SubResource("frame_NW_01")},
+{"duration": 1.0, "texture": SubResource("frame_NW_02")},
+{"duration": 1.0, "texture": SubResource("frame_NW_03")},
+{"duration": 1.0, "texture": SubResource("frame_NW_04")},
+{"duration": 1.0, "texture": SubResource("frame_NW_05")},
+{"duration": 1.0, "texture": SubResource("frame_NW_06")},
+{"duration": 1.0, "texture": SubResource("frame_NW_07")},
+{"duration": 1.0, "texture": SubResource("frame_NW_08")},
+{"duration": 1.0, "texture": SubResource("frame_NW_09")},
+{"duration": 1.0, "texture": SubResource("frame_NW_10")},
+{"duration": 1.0, "texture": SubResource("frame_NW_11")},
+{"duration": 1.0, "texture": SubResource("frame_NW_12")},
+{"duration": 1.0, "texture": SubResource("frame_NW_13")},
+{"duration": 1.0, "texture": SubResource("frame_NW_14")},
+{"duration": 1.0, "texture": SubResource("frame_NW_15")}], "loop": true, "name": &"walk_NW", "speed": 16.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("frame_W_00")},
+{"duration": 1.0, "texture": SubResource("frame_W_01")},
+{"duration": 1.0, "texture": SubResource("frame_W_02")},
+{"duration": 1.0, "texture": SubResource("frame_W_03")},
+{"duration": 1.0, "texture": SubResource("frame_W_04")},
+{"duration": 1.0, "texture": SubResource("frame_W_05")},
+{"duration": 1.0, "texture": SubResource("frame_W_06")},
+{"duration": 1.0, "texture": SubResource("frame_W_07")},
+{"duration": 1.0, "texture": SubResource("frame_W_08")},
+{"duration": 1.0, "texture": SubResource("frame_W_09")},
+{"duration": 1.0, "texture": SubResource("frame_W_10")},
+{"duration": 1.0, "texture": SubResource("frame_W_11")},
+{"duration": 1.0, "texture": SubResource("frame_W_12")},
+{"duration": 1.0, "texture": SubResource("frame_W_13")},
+{"duration": 1.0, "texture": SubResource("frame_W_14")},
+{"duration": 1.0, "texture": SubResource("frame_W_15")}], "loop": true, "name": &"walk_W", "speed": 16.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("frame_SW_00")},
+{"duration": 1.0, "texture": SubResource("frame_SW_01")},
+{"duration": 1.0, "texture": SubResource("frame_SW_02")},
+{"duration": 1.0, "texture": SubResource("frame_SW_03")},
+{"duration": 1.0, "texture": SubResource("frame_SW_04")},
+{"duration": 1.0, "texture": SubResource("frame_SW_05")},
+{"duration": 1.0, "texture": SubResource("frame_SW_06")},
+{"duration": 1.0, "texture": SubResource("frame_SW_07")},
+{"duration": 1.0, "texture": SubResource("frame_SW_08")},
+{"duration": 1.0, "texture": SubResource("frame_SW_09")},
+{"duration": 1.0, "texture": SubResource("frame_SW_10")},
+{"duration": 1.0, "texture": SubResource("frame_SW_11")},
+{"duration": 1.0, "texture": SubResource("frame_SW_12")},
+{"duration": 1.0, "texture": SubResource("frame_SW_13")},
+{"duration": 1.0, "texture": SubResource("frame_SW_14")},
+{"duration": 1.0, "texture": SubResource("frame_SW_15")}], "loop": true, "name": &"walk_SW", "speed": 16.0}]

@@ -1,5 +1,9 @@
 # ハコ舟 PC採用版の引き継ぎ
 
+[**キャラクター図鑑**](Characters/README.md)　・　[スマホで見るPDF](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Book.pdf)　・　[PCで向きを変える図鑑](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Viewer.zip)
+
+次にキャラクターを追加するときは [図鑑の登録手順](Characters/Add.md) に沿い、既存のIDと旧版へのリンクを維持します。制作元は [こちら](Characters/Source/) から探せます。
+
 [遊び方と実画面に戻る](../README.md)　／　[起動するプロジェクト](Hakobune/project.godot)　／　[検査コード](checks/verify_art.gd)　／　[三種の画風を再現する手順](Art/Sand/)
 
 ## 採用したもの

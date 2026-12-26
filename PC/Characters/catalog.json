@@ -1,0 +1,727 @@
+{
+  "groups": [
+    {
+      "id": "port",
+      "name": "港の仲間",
+      "tag": "HARBOR",
+      "theme": "jade",
+      "hint": "黄色目とロボット4体。港の仲間帳から動きを確認できます。"
+    },
+    {
+      "id": "sand",
+      "name": "砂原の三種",
+      "tag": "DUNES",
+      "theme": "clay",
+      "hint": "立体感を残したセル塗りのB版。3体とも同じカメラで描いています。"
+    },
+    {
+      "id": "forest",
+      "name": "森の狼",
+      "tag": "FOREST",
+      "theme": "fern",
+      "hint": "三種と同じ仕上げで、青いたてがみと尾の流れを追えます。"
+    },
+    {
+      "id": "smoke",
+      "name": "煙の生物",
+      "tag": "MIST",
+      "theme": "plum",
+      "hint": "流動観察室の改良C。旧版も同じ画面で見比べられます。"
+    },
+    {
+      "id": "archive",
+      "name": "以前の試作",
+      "tag": "ARCHIVE",
+      "theme": "bronze",
+      "hint": "初期の造形と動きを残した資料です。現行の採用版とは分けてあります。",
+      "archive": true
+    }
+  ],
+  "items": [
+    {
+      "id": "yellow",
+      "name": "黄色目",
+      "group": "port",
+      "role": "青緑のフードの旅人",
+      "motion": "挨拶と採掘",
+      "description": "正面では暗いフードの奥に二つの黄色い目。後ろを向くと、頭の縫い目と折れたフードの先が見えます。",
+      "keywords": [
+        "黄色い目",
+        "黄目",
+        "フード",
+        "旅人"
+      ],
+      "face": 3,
+      "edition": "原画と立体版",
+      "hint": "黄色目は仮の呼び名です。原画と立体版は同じ1人として収録しています。",
+      "keys": "F5 → 3 → 1",
+      "test": "港の仲間帳で 1 を選択。W で移動、E で挨拶、D で採掘。G で5人の8方向を表示。",
+      "project": "Hakobune/project.godot",
+      "video": [
+        "立体の回転と動作",
+        "Characters/Media/Yellow.mp4"
+      ],
+      "source": [
+        "立体原本",
+        "Characters/Source/yellow.blend"
+      ],
+      "sprite": [
+        "ゲーム用の8方向",
+        "Hakobune/minamo_cast/people/yellow_pose.png"
+      ],
+      "more": [
+        [
+          "原画と立体版",
+          "screenshots/yellow.jpg"
+        ],
+        [
+          "原画の8方向",
+          "Hakobune/minamo_cast/book/reference/original.png"
+        ],
+        [
+          "採掘の立体",
+          "Characters/Source/yellow_pick.blend"
+        ],
+        [
+          "港の5人の動き",
+          "Characters/Media/Friends.mp4"
+        ],
+        [
+          "5人の8方向",
+          "screenshots/friends.jpg"
+        ],
+        [
+          "歩行シート",
+          "Hakobune/minamo_cast/people/yellow_walk.png"
+        ],
+        [
+          "仕事の前半",
+          "Hakobune/minamo_cast/people/yellow_work0.png"
+        ],
+        [
+          "仕事の後半",
+          "Hakobune/minamo_cast/people/yellow_work1.png"
+        ],
+        [
+          "仲間帳の表示",
+          "Hakobune/minamo_cast/book/viewer.gd"
+        ]
+      ]
+    },
+    {
+      "id": "pico",
+      "name": "ピコル",
+      "group": "port",
+      "role": "通信の行商人",
+      "motion": "アンテナで受信",
+      "description": "頭のてっぺんに金色のアンテナ。赤い筐体を横から見ると、耳のような丸い部品と背負った荷物がよく分かります。",
+      "keywords": [
+        "ピコリ",
+        "通信",
+        "ロボット",
+        "ロボ"
+      ],
+      "face": 3,
+      "edition": "港の立体版",
+      "hint": "移動・仕事は8方向、立体の回転見本は96コマです。",
+      "keys": "F5 → 3 → 2",
+      "test": "港の仲間帳で 2 を選択。W で移動、E で受信。G で5人の8方向を表示。",
+      "project": "Hakobune/project.godot",
+      "video": [
+        "5人の操作録画",
+        "Characters/Media/Friends.mp4"
+      ],
+      "source": [
+        "立体原本",
+        "Characters/Source/pico.blend"
+      ],
+      "sprite": [
+        "ゲーム用の8方向",
+        "Hakobune/minamo_cast/people/pico_pose.png"
+      ],
+      "more": [
+        [
+          "5人の8方向",
+          "screenshots/friends.jpg"
+        ],
+        [
+          "歩行シート",
+          "Hakobune/minamo_cast/people/pico_walk.png"
+        ],
+        [
+          "仕事の前半",
+          "Hakobune/minamo_cast/people/pico_work0.png"
+        ],
+        [
+          "仕事の後半",
+          "Hakobune/minamo_cast/people/pico_work1.png"
+        ],
+        [
+          "仲間帳の表示",
+          "Hakobune/minamo_cast/book/viewer.gd"
+        ]
+      ]
+    },
+    {
+      "id": "punch",
+      "name": "パンチ",
+      "group": "port",
+      "role": "修理の職人",
+      "motion": "工具で修理",
+      "description": "丸いゴーグルと片手のレンチが目印。正面の小さな紙と、背中から腕につながる管を見比べてください。",
+      "keywords": [
+        "修理",
+        "職人",
+        "ロボット",
+        "ロボ"
+      ],
+      "face": 3,
+      "edition": "港の立体版",
+      "hint": "移動・仕事は8方向、立体の回転見本は96コマです。",
+      "keys": "F5 → 3 → 3",
+      "test": "港の仲間帳で 3 を選択。W で移動、E で修理。G で5人の8方向を表示。",
+      "project": "Hakobune/project.godot",
+      "video": [
+        "5人の操作録画",
+        "Characters/Media/Friends.mp4"
+      ],
+      "source": [
+        "立体原本",
+        "Characters/Source/punch.blend"
+      ],
+      "sprite": [
+        "ゲーム用の8方向",
+        "Hakobune/minamo_cast/people/punch_pose.png"
+      ],
+      "more": [
+        [
+          "5人の8方向",
+          "screenshots/friends.jpg"
+        ],
+        [
+          "歩行シート",
+          "Hakobune/minamo_cast/people/punch_walk.png"
+        ],
+        [
+          "仕事の前半",
+          "Hakobune/minamo_cast/people/punch_work0.png"
+        ],
+        [
+          "仕事の後半",
+          "Hakobune/minamo_cast/people/punch_work1.png"
+        ],
+        [
+          "仲間帳の表示",
+          "Hakobune/minamo_cast/book/viewer.gd"
+        ]
+      ]
+    },
+    {
+      "id": "carry",
+      "name": "キャリーボット",
+      "group": "port",
+      "role": "運搬・補給係",
+      "motion": "荷運び",
+      "description": "低い車体の上に大きな荷物を載せています。後ろから見ると、箱を固定する帯と荷台の幅が分かります。",
+      "keywords": [
+        "キャリー",
+        "運搬",
+        "補給",
+        "ロボット",
+        "ロボ"
+      ],
+      "face": 3,
+      "edition": "港の立体版",
+      "hint": "移動・仕事は8方向、立体の回転見本は96コマです。",
+      "keys": "F5 → 3 → 4",
+      "test": "港の仲間帳で 4 を選択。W で移動、E で荷運び。G で5人の8方向を表示。",
+      "project": "Hakobune/project.godot",
+      "video": [
+        "5人の操作録画",
+        "Characters/Media/Friends.mp4"
+      ],
+      "source": [
+        "立体原本",
+        "Characters/Source/carry.blend"
+      ],
+      "sprite": [
+        "ゲーム用の8方向",
+        "Hakobune/minamo_cast/people/carry_pose.png"
+      ],
+      "more": [
+        [
+          "5人の8方向",
+          "screenshots/friends.jpg"
+        ],
+        [
+          "歩行シート",
+          "Hakobune/minamo_cast/people/carry_walk.png"
+        ],
+        [
+          "仕事の前半",
+          "Hakobune/minamo_cast/people/carry_work0.png"
+        ],
+        [
+          "仕事の後半",
+          "Hakobune/minamo_cast/people/carry_work1.png"
+        ],
+        [
+          "仲間帳の表示",
+          "Hakobune/minamo_cast/book/viewer.gd"
+        ]
+      ]
+    },
+    {
+      "id": "eco",
+      "name": "エコボット",
+      "group": "port",
+      "role": "温室の世話係",
+      "motion": "植物に水やり",
+      "description": "丸いガラスの中で若葉が育っています。横からはドームの厚み、後ろからは給水用のホースが見えます。",
+      "keywords": [
+        "エコ",
+        "水やり",
+        "生活支援",
+        "ロボット",
+        "ロボ"
+      ],
+      "face": 3,
+      "edition": "港の立体版",
+      "hint": "移動・仕事は8方向、立体の回転見本は96コマです。",
+      "keys": "F5 → 3 → 5",
+      "test": "港の仲間帳で 5 を選択。W で移動、E で水やり。G で5人の8方向を表示。",
+      "project": "Hakobune/project.godot",
+      "video": [
+        "5人の操作録画",
+        "Characters/Media/Friends.mp4"
+      ],
+      "source": [
+        "立体原本",
+        "Characters/Source/eco.blend"
+      ],
+      "sprite": [
+        "ゲーム用の8方向",
+        "Hakobune/minamo_cast/people/eco_pose.png"
+      ],
+      "more": [
+        [
+          "5人の8方向",
+          "screenshots/friends.jpg"
+        ],
+        [
+          "歩行シート",
+          "Hakobune/minamo_cast/people/eco_walk.png"
+        ],
+        [
+          "仕事の前半",
+          "Hakobune/minamo_cast/people/eco_work0.png"
+        ],
+        [
+          "仕事の後半",
+          "Hakobune/minamo_cast/people/eco_work1.png"
+        ],
+        [
+          "仲間帳の表示",
+          "Hakobune/minamo_cast/book/viewer.gd"
+        ]
+      ]
+    },
+    {
+      "id": "zagra",
+      "name": "ザグラ",
+      "number": "01",
+      "group": "sand",
+      "role": "砂渦の捕食者",
+      "motion": "角で探風、低く飛び込む",
+      "description": "鼻先を地面すれすれに保ち、風を探るように角を動かします。飛び込む直前に、前脚がぐっと沈みます。",
+      "keywords": [
+        "ザクラ",
+        "角",
+        "砂岩"
+      ],
+      "face": 3,
+      "edition": "セル塗り B",
+      "hint": "立体原本は制作元ZIPの Studio/ref/release/zagra.blend にあります。",
+      "keys": "F5 → 4 → 1",
+      "test": "砂原の三種で 1 を選択。G で8方向、W で移動、E で固有動作。R で全周を確認。",
+      "project": "Hakobune/project.godot",
+      "video": [
+        "3体の動作見本",
+        "Characters/Media/Dunes.mp4"
+      ],
+      "source": [
+        "3体の制作元 ZIP",
+        "Characters/Source/Dunes-Cel-Studio.zip"
+      ],
+      "sprite": [
+        "高精細の全動作",
+        "Hakobune/dunes/Styles/B/zagra.zip"
+      ],
+      "more": [
+        [
+          "B版の制作手順",
+          "Art/Sand/"
+        ],
+        [
+          "3体の8方向",
+          "screenshots/sand.jpg"
+        ],
+        [
+          "等倍の比較",
+          "Art/Sand/visual/three-1x.png"
+        ],
+        [
+          "動きと時間",
+          "Hakobune/dunes/Wild/tracks.json"
+        ],
+        [
+          "全周の実画面",
+          "screenshots/turn.jpg"
+        ]
+      ]
+    },
+    {
+      "id": "haneri",
+      "name": "ハネリ",
+      "number": "02",
+      "group": "sand",
+      "role": "風耳の走獣",
+      "motion": "耳を向けて跳躍",
+      "description": "赤い襟毛の上で、長い耳が体より先に向きを変えます。跳ぶ直前は後脚をたたみ、着地するとまた伸ばします。",
+      "keywords": [
+        "長耳",
+        "ジャンプ",
+        "跳ね歩き"
+      ],
+      "face": 3,
+      "edition": "セル塗り B",
+      "hint": "立体原本は制作元ZIPの Studio/ref/release/haneri.blend にあります。",
+      "keys": "F5 → 4 → 2",
+      "test": "砂原の三種で 2 を選択。G で8方向、W で移動、E で固有動作。R で全周を確認。",
+      "project": "Hakobune/project.godot",
+      "video": [
+        "3体の動作見本",
+        "Characters/Media/Dunes.mp4"
+      ],
+      "source": [
+        "3体の制作元 ZIP",
+        "Characters/Source/Dunes-Cel-Studio.zip"
+      ],
+      "sprite": [
+        "高精細の全動作",
+        "Hakobune/dunes/Styles/B/haneri.zip"
+      ],
+      "more": [
+        [
+          "B版の制作手順",
+          "Art/Sand/"
+        ],
+        [
+          "3体の8方向",
+          "screenshots/sand.jpg"
+        ],
+        [
+          "等倍の比較",
+          "Art/Sand/visual/three-1x.png"
+        ],
+        [
+          "動きと時間",
+          "Hakobune/dunes/Wild/tracks.json"
+        ],
+        [
+          "全周の実画面",
+          "screenshots/turn.jpg"
+        ]
+      ]
+    },
+    {
+      "id": "togera",
+      "name": "トゲラ",
+      "number": "11",
+      "group": "sand",
+      "role": "砂棘の岩獣",
+      "motion": "岩の背と棘で防御",
+      "description": "足を踏ん張り、頭を引いて背中の棘を前に出します。前へ跳び込むザグラと、姿勢の違いを見比べられます。",
+      "keywords": [
+        "とげら",
+        "トゲ",
+        "棘",
+        "岩"
+      ],
+      "face": 3,
+      "edition": "セル塗り B",
+      "hint": "立体原本は制作元ZIPの Studio/ref/release/togera.blend にあります。",
+      "keys": "F5 → 4 → 3",
+      "test": "砂原の三種で 3 を選択。G で8方向、W で移動、E で固有動作。R で全周を確認。",
+      "project": "Hakobune/project.godot",
+      "video": [
+        "3体の動作見本",
+        "Characters/Media/Dunes.mp4"
+      ],
+      "source": [
+        "3体の制作元 ZIP",
+        "Characters/Source/Dunes-Cel-Studio.zip"
+      ],
+      "sprite": [
+        "高精細の全動作",
+        "Hakobune/dunes/Styles/B/togera.zip"
+      ],
+      "more": [
+        [
+          "B版の制作手順",
+          "Art/Sand/"
+        ],
+        [
+          "3体の8方向",
+          "screenshots/sand.jpg"
+        ],
+        [
+          "等倍の比較",
+          "Art/Sand/visual/three-1x.png"
+        ],
+        [
+          "動きと時間",
+          "Hakobune/dunes/Wild/tracks.json"
+        ],
+        [
+          "全周の実画面",
+          "screenshots/turn.jpg"
+        ]
+      ]
+    },
+    {
+      "id": "aogami",
+      "name": "アオガミオオカミ",
+      "number": "23",
+      "group": "forest",
+      "role": "風の匂いを追う森の狼",
+      "motion": "鼻先で風の匂いを追う",
+      "description": "鼻先から背中へ、青いたてがみの束が何層にも重なります。斜め後ろを向けると、背筋から尾に続く色の変化が見えます。",
+      "keywords": [
+        "青髪オオカミ",
+        "アオカゼオオカミ",
+        "青髪狼",
+        "オオカミ",
+        "狼"
+      ],
+      "face": 5,
+      "edition": "セル塗り B",
+      "hint": "「青髪オオカミ」と、元図鑑の「アオカゼオオカミ」は同じ23番です。",
+      "keys": "F5 → 5",
+      "test": "G で8方向、W で歩行、E で匂いを追う動作。R で全周、F で森に切り替え。",
+      "project": "Hakobune/project.godot",
+      "video": [
+        "狼を一周する",
+        "Art/Sand/Example/Media/Aogami-360.mp4"
+      ],
+      "source": [
+        "立体原本",
+        "Art/Sand/Example/aogami.blend"
+      ],
+      "sprite": [
+        "動作別シート",
+        "Art/Sand/Example/Sheets/"
+      ],
+      "more": [
+        [
+          "観察室の操作録画",
+          "Art/Sand/Example/Media/Aogami.mp4"
+        ],
+        [
+          "図鑑と制作手順",
+          "Art/Sand/Example/"
+        ],
+        [
+          "実画面で8方向",
+          "Art/Sand/Example/Media/Eight.jpg"
+        ],
+        [
+          "三種との比較",
+          "Art/Sand/Example/Media/Comparison.png"
+        ],
+        [
+          "動きと時間",
+          "Art/Sand/Example/Tables/Clips.csv"
+        ],
+        [
+          "8方向の動作データ",
+          "Hakobune/dunes/aogami/aogami.zip"
+        ]
+      ]
+    },
+    {
+      "id": "kemuri",
+      "name": "ケムリウロ",
+      "number": "31",
+      "group": "smoke",
+      "role": "煙のように現れては消える幻の影",
+      "motion": "二つの煙が交代する",
+      "description": "頭の煙は上へ、胴の渦は内側へ、尾は外へ流れます。紫の輪郭が変わっても、暗い中心に金の目が残ります。",
+      "keywords": [
+        "ケムリ",
+        "けむりうろ",
+        "煙ウロ",
+        "煙",
+        "流動",
+        "改良C"
+      ],
+      "face": 5,
+      "edition": "第2段階・改良 C",
+      "hint": "旧Cと改良Cは同じ31番です。第1段階の本体と、第2段階で加えた渦の原本を分けて収録しています。",
+      "keys": "独立版 → F5",
+      "test": "専用ZIPの Lab/project.godot を開いて F5。P で7動作、G で8方向、B で煙の交代。",
+      "project": "Art/Kemuri2/Lab/project.godot",
+      "video": [
+        "旧Cと改良C",
+        "Art/Kemuri2/Media/Match.mp4"
+      ],
+      "source": [
+        "渦の立体原本",
+        "Art/Kemuri2/Studio/Ink.blend"
+      ],
+      "sprite": [
+        "8方向と流路",
+        "Art/Kemuri2/Lab/Current/"
+      ],
+      "more": [
+        [
+          "独立版 ZIP",
+          "Art/Kemuri2/Godot-31.zip"
+        ],
+        [
+          "7動作と8方向",
+          "Art/Kemuri2/Media/Rose.mp4"
+        ],
+        [
+          "実操作の録画",
+          "Art/Kemuri2/Media/Play.mp4"
+        ],
+        [
+          "交代を1/4速で",
+          "Art/Kemuri2/Media/Banks.mp4"
+        ],
+        [
+          "通常版と軽量版",
+          "Art/Kemuri2/Checks/"
+        ],
+        [
+          "制作手順",
+          "Art/Kemuri2/Studio/"
+        ],
+        [
+          "本体の立体原本",
+          "Art/Kemuri/Studio/Kemuriuro.blend"
+        ],
+        [
+          "第1段階",
+          "Art/Kemuri/"
+        ],
+        [
+          "第2段階",
+          "Art/Kemuri2/"
+        ]
+      ]
+    },
+    {
+      "id": "neck",
+      "name": "ノッポクビ",
+      "group": "archive",
+      "role": "長い首の草食生物",
+      "motion": "採食と周囲の確認",
+      "description": "頭から胸にかけて伸びる首と、草木のように鮮やかな色が目印。横から見ると、前脚から首までの長さが際立ちます。",
+      "keywords": [
+        "草食",
+        "首",
+        "ノッポ"
+      ],
+      "face": 3,
+      "edition": "初期の8方向試作",
+      "hint": "初期の野生生物観察室で書き出した方向見本です。現在のPC版への採用状況は含みません。",
+      "keys": "試作資料",
+      "test": "2体の動作映像と、影を分けた透過PNGを確認できます。",
+      "video": [
+        "2体の動作見本",
+        "Characters/Media/Valley.mp4"
+      ],
+      "source": [
+        "立体原本",
+        "Characters/Source/Archive/neck.blend"
+      ],
+      "sprite": [
+        "2体の透過PNG集",
+        "Characters/Source/Archive/Valley-RGBA.zip"
+      ],
+      "more": []
+    },
+    {
+      "id": "claw",
+      "name": "カギヅメ",
+      "group": "archive",
+      "role": "鉤爪の肉食生物",
+      "motion": "身を低くして踏み込む",
+      "description": "赤い羽根の流れと前へ出した鉤爪が目印。正面と真横を切り替えると、姿勢の低さと尾の長さが分かります。",
+      "keywords": [
+        "カギ爪",
+        "カギズメ",
+        "鉤爪",
+        "肉食"
+      ],
+      "face": 3,
+      "edition": "初期の8方向試作",
+      "hint": "初期の野生生物観察室で書き出した方向見本です。現在のPC版への採用状況は含みません。",
+      "keys": "試作資料",
+      "test": "2体の動作映像と、影を分けた透過PNGを確認できます。",
+      "video": [
+        "2体の動作見本",
+        "Characters/Media/Valley.mp4"
+      ],
+      "source": [
+        "立体原本",
+        "Characters/Source/Archive/claw.blend"
+      ],
+      "sprite": [
+        "2体の透過PNG集",
+        "Characters/Source/Archive/Valley-RGBA.zip"
+      ],
+      "more": []
+    },
+    {
+      "id": "mori",
+      "name": "モリイノシシ",
+      "number": "17",
+      "group": "archive",
+      "role": "樹皮の重戦車",
+      "motion": "背中を揺らして歩く",
+      "description": "大きな牙と、苔やキノコを載せた背中が目印。後ろを向くと、樹皮のような板の重なりが見えます。",
+      "keywords": [
+        "森イノシシ",
+        "イノシシ",
+        "猪",
+        "モリイノシシ"
+      ],
+      "face": 3,
+      "edition": "初期の8方向試作",
+      "hint": "17番は独立した歩行試作です。本編にあるコケイノシシとは別に保管しています。",
+      "keys": "試作資料",
+      "test": "河原の歩行映像と、8方向×16コマの歩行シートで確認できます。",
+      "video": [
+        "河原で歩く",
+        "Characters/Media/Boar.mp4"
+      ],
+      "source": [
+        "8方向原寸",
+        "Characters/Source/Archive/Mori17/dir_512.png"
+      ],
+      "sprite": [
+        "歩行シート",
+        "Characters/Source/Archive/Mori17/walk_80.png"
+      ],
+      "more": [
+        [
+          "歩行フレーム定義",
+          "Characters/Source/Archive/Mori17/walk_80.tres"
+        ]
+      ]
+    }
+  ]
+}

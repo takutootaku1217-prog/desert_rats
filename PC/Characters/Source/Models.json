@@ -1,0 +1,100 @@
+{
+  "haneri.blend": {
+    "objects": 196,
+    "meshes": 168,
+    "cameras": 1,
+    "actions": 2,
+    "textscripts": 2
+  },
+  "togera.blend": {
+    "objects": 288,
+    "meshes": 264,
+    "cameras": 1,
+    "actions": 2,
+    "textscripts": 2
+  },
+  "zagra.blend": {
+    "objects": 214,
+    "meshes": 189,
+    "cameras": 1,
+    "actions": 2,
+    "textscripts": 2
+  },
+  "Kemuriuro.blend": {
+    "objects": 66,
+    "meshes": 57,
+    "cameras": 8,
+    "actions": 57,
+    "textscripts": 1
+  },
+  "Ink.blend": {
+    "objects": 74,
+    "meshes": 65,
+    "cameras": 8,
+    "actions": 24,
+    "textscripts": 1
+  },
+  "aogami.blend": {
+    "objects": 342,
+    "meshes": 308,
+    "cameras": 1,
+    "actions": 2,
+    "textscripts": 2
+  },
+  "claw.blend": {
+    "objects": 166,
+    "meshes": 127,
+    "cameras": 1,
+    "actions": 24,
+    "textscripts": 0
+  },
+  "neck.blend": {
+    "objects": 170,
+    "meshes": 125,
+    "cameras": 1,
+    "actions": 29,
+    "textscripts": 0
+  },
+  "carry.blend": {
+    "objects": 455,
+    "meshes": 435,
+    "cameras": 1,
+    "actions": 16,
+    "textscripts": 0
+  },
+  "eco.blend": {
+    "objects": 349,
+    "meshes": 322,
+    "cameras": 1,
+    "actions": 23,
+    "textscripts": 0
+  },
+  "pico.blend": {
+    "objects": 274,
+    "meshes": 257,
+    "cameras": 1,
+    "actions": 13,
+    "textscripts": 0
+  },
+  "punch.blend": {
+    "objects": 325,
+    "meshes": 309,
+    "cameras": 1,
+    "actions": 12,
+    "textscripts": 0
+  },
+  "yellow.blend": {
+    "objects": 248,
+    "meshes": 231,
+    "cameras": 1,
+    "actions": 13,
+    "textscripts": 0
+  },
+  "yellow_pick.blend": {
+    "objects": 279,
+    "meshes": 261,
+    "cameras": 1,
+    "actions": 14,
+    "textscripts": 0
+  }
+}
