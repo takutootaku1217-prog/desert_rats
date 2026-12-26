@@ -1,0 +1,25 @@
+; Independent optics and animation study, no game data or save files.
+config_version=5
+
+[application]
+config/name="ハコ舟 ｜ ケムリウロ　流動観察室"
+run/main_scene="res://Current.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="hakobune-31-current-lab"
+config/features=PackedStringArray("4.7")
+config/icon="res://Art/Mark.svg"
+run/max_fps=60
+boot_splash/bg_color=Color(0.108, 0.06, 0.14, 1)
+boot_splash/show_image=false
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="viewport"
+window/vsync/vsync_mode=0
+
+[rendering]
+textures/canvas_textures/default_texture_filter=1
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.108,0.06,0.14,1)
