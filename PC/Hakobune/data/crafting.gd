@@ -1,15 +1,7 @@
 class_name CraftDB
 extends RefCounted
-## 制作画面（ui/craft_ui.gd）の一覧と、「いま作れるか」の判定。**レシピそのものは、既存の GameData.RECIPES（加工）と FacilityDB（建設）**のまま。
-## ここは、それを「制作」として並べるための見せ方（分類・判定・数量の選び方）だけ。分類は増減してよい（エントリのない分類は画面に出さない）。
-##
-## 判定（evaluate）:
-##  - 加工・道具・料理: 必要な材料は、**作業場（BaseProcessor.stock）にある分**で数える（倉庫にあっても、運ぶまでは使えない）。
-##      足りないときは、倉庫にあるか（運べば作れる）・倉庫にも足りないか（採取・加工が要る）を示す。必要設備（ワークベンチなど）がなければ「解放待ち」。
-##  - 建設: これまでの建設の依頼（Main.request_build）のまま。材料は、仲間が倉庫から自動で運ぶので、倉庫の量で数える。
-
-## 分類の並び（画面の切り替え）。エントリのないものは出さない
-const CATEGORIES := ["道具", "建設", "料理", "加工", "装備", "その他"]
+## Public routes. Saved order IDs are resolved separately from the visible catalog.
+const CATEGORIES := ["手作り","設備クラフト","建設・強化"]
 ## 運搬の依頼（倉庫 ⇄ 作業場）を、同時に引き受ける仲間の数。ほかの仲間は、これまでの仕事（自動の加工の運搬など）を続ける
 const TRANSFER_WORKERS := 1
 ## 運搬の1回に運べる個数（採取の袋と同じ）
@@ -21,30 +13,22 @@ const QUANTITIES := [1, 5, -1]
 
 
 static func category_of_recipe(r: Dictionary) -> String:
-	var out: int = int(r["out"])
-	if out in GameData.WEAPON_ITEMS or out in GameData.SUPPORT_ITEMS or out in [GameData.Item.ARMOR_PLATE_KIT, GameData.Item.THORN_CREEL]:
-		return "装備"
-	if out in GameData.PACKED_ITEMS:
-		return "建設"
-	if out in GameData.TOOL_ITEMS:
-		return "道具"
-	if out == GameData.Item.FOOD:
-		return "料理"
-	return "加工"
+	if r.id in GameData.HAND_RECIPES: return CATEGORIES[0]
+	if r.has("upgrade") or r.out in GameData.PACKED_ITEMS: return CATEGORIES[2]
+	return CATEGORIES[1]
 
 
 ## 制作の一覧（加工のレシピ → 建設の順）。{key, kind "recipe"/"build", id, name, cat, in, out, n, time, station, recipe}
 static func entries(game = null) -> Array:
 	var l: Array = []
 	var recipes := GameData.RECIPES.duplicate()
-	if game != null and game.get("quarry_upgrades") != null:
-		recipes.append(GameData.QUARRY_BATCH_SMELT)
+	for key in GameData.UPGRADES: recipes.append(GameData.recipe_by_id(key))
 	for r in recipes:
 		l.append({"key": r["id"], "kind": "recipe", "id": r["id"], "name": (ItemDB.name_of(int(r["out"])) + "の製作（未設置）") if int(r["out"]) in GameData.PACKED_ITEMS else r["name"], "cat": category_of_recipe(r), "in": r["in"], "out": int(r["out"]),
 				"n": int(r["n"]), "time": float(r["time"]), "station": GameData.recipe_station(r), "recipe": r})
 	for id in FacilityDB.ids():
 		var d: Dictionary = FacilityDB.def(id)
-		l.append({"key": "build:" + id, "kind": "build", "id": id, "name": d["name"] + ("の設置" if d.has("packed_item") else ""), "cat": "建設", "in": d["cost"], "out": -1,
+		l.append({"key": "build:" + id, "kind": "build", "id": id, "name": d["name"] + ("の設置" if d.has("packed_item") else ""), "cat": CATEGORIES[2], "in": d["cost"], "out": -1,
 				"n": 0, "time": float(d["time"]), "station": String(d["requires"]), "recipe": FacilityDB.recipe_of(id)})
 	return l
 
@@ -81,10 +65,9 @@ static func entry_of(key: String, game = null) -> Dictionary:
 ##   rows（材料ごとの {item, need, have, ok, in_storage}）、reason（解放待ち・不可の理由）、hint（何をすれば解放・解決するか）、
 ##   max_qty（いま作れる最大の回数。建設は 0/1）、max_with_storage（倉庫の材料も作業場へ運べば作れる最大の回数）、source（材料を数えている場所 "作業場"／"倉庫"）、can_transfer（足りない分が倉庫にある）、missing（足りない分 {item: 個数}）。
 static func recipe_lock(id: String, game) -> String:
-	if id not in ["tool_pick", "smelt_batch"]: return ""
-	var upgrades = game.get("quarry_upgrades")
-	if upgrades != null: return upgrades.locked_reason(id)
-	return "設備強化の試験で利用できます" if id == "smelt_batch" else ""
+	var upgrades = game.get("workshop_levels")
+	return upgrades.locked_reason(id) if upgrades != null else ""
+
 
 static func evaluate(e: Dictionary, game, qty: int = 1, warehouse := false) -> Dictionary:
 	qty = maxi(1, qty)
@@ -120,7 +103,7 @@ static func evaluate(e: Dictionary, game, qty: int = 1, warehouse := false) -> D
 	res["max_qty"] = maxi(0, maxq)
 	res["max_with_storage"] = maxi(0, maxq_all)
 	res["missing"] = missing
-	if e.id in ["tool_pick", "smelt_batch"]:
+	if e.kind == "recipe":
 		var facility_reason := recipe_lock(e.id, game)
 		if not facility_reason.is_empty():
 			res["state"] = "locked"

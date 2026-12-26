@@ -14,6 +14,7 @@ static func available(g, item:int, claimant = null, _allow_build_buffer := false
   elif a.state==CharacterAI.State.REPAIR_TAKE and item==GameData.Item.REPAIR_KIT:n-=1
   elif a.state==CharacterAI.State.REFUEL_TAKE and item==a.haul_item:n-=1
   elif a.state==CharacterAI.State.EAT_TAKE and item==GameData.Item.FOOD:n-=1
+ if g.work_orders != null: n-=g.work_orders.hand_hold(item,claimant)
  return maxi(0,n)
 
 static func allows(g,r:Dictionary,claimant = null) -> bool:

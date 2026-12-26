@@ -68,6 +68,7 @@ func _feeder()->int:
 func act(key:String):
 	print("RANGE click ",key," t=",snappedf(f.clock,.01))
 	match key:
+		"craft":f.open_craft()
 		"orders","method":f.panel.show()
 		"work_issue":
 			if f.selected=="node" and f.mode in [1,3,4]:
@@ -432,6 +433,7 @@ func _top():
 	_map(MINI,false)
 	if f.returning:return
 	regions["chart"]=MINI
+	btn(Rect2(1163,153,101,38),"製作 K","craft",false,MINT,16)
 	txt(Vector2(1081,176),"M　地図",14,PAPER)
 	for k in f.terrain.bridges.size():
 		var pos:Vector2=f.terrain.bridges[k]

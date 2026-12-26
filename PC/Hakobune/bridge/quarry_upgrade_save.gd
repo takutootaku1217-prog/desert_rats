@@ -100,7 +100,7 @@ static func valid_trial(d: Dictionary, game) -> bool:
 	if w.has("armor_goal_active") and not w.armor_goal_active is bool: return false
 	if w.levels.size() != 2: return false
 	for key in ["furnace", "workbench"]:
-		if not w.levels.get(key) is int or w.levels[key] not in [0,1]: return false
+		if not w.levels.get(key) is int or w.levels[key] not in [0,1,2]: return false
 	if not w.get("handoff") is Dictionary or not game.processing_handoff.valid_data(w.handoff): return false
 	if not w.get("output") is Array or w.output.size() != 2 or not w.get("carried") is Array or w.carried.size() != game.workers.size(): return false
 	for ids in w.output + w.carried:
@@ -116,15 +116,15 @@ static func valid_trial(d: Dictionary, game) -> bool:
 	for key in game.quarry_town_loop._totals:
 		if typeof(w.town_totals.get(key)) != typeof(game.quarry_town_loop._totals[key]) or w.town_totals[key] < 0: return false
 	if w.levels.workbench == 0:
-		# The iron pick is an ordinary recipe in the base game. Only this trial gates its orders.
-		var pending = d.get("production", {}).get("orders", []) + d.get("main", {}).get("craft_queue", [])
+		# A reservation may wait for Lv.2. Only dispatched work needs a working bench now.
+		var dispatched: Array = []
 		var main_slot: Dictionary = d.get("processor", {})
 		var second: Dictionary = d.get("processor_extra", {})
-		pending += main_slot.get("orders", []) + [main_slot.get("current", {}), second.get("current", {})]
+		dispatched += main_slot.get("orders", []) + [main_slot.get("current", {}), second.get("current", {})]
 		for worker in d.get("crew", []):
 			if not worker is Dictionary or not worker.get("ai") is Dictionary: return false
-			pending.append(worker.ai.get("haul_recipe", {}))
-		for order in pending:
+			dispatched.append(worker.ai.get("haul_recipe", {}))
+		for order in dispatched:
 			if order is Dictionary and order.get("id") == "tool_pick": return false
 	var wood = w.get("wood")
 	if not wood is Dictionary or not wood.get("active") is bool or not wood.get("saw_load") is bool: return false

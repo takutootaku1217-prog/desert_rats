@@ -4,7 +4,7 @@ extends RefCounted
 # Only the two workers available at the stop can break a crystal.
 static func jade_pick_equipped(game) -> bool:
 	for i in mini(2,game.workers.size()):
-		if game.workers[i].tools.get("mine",-1)==GameData.Item.PICKAXE:return true
+		if game.workers[i].tools.get("mine",-1) in [GameData.Item.PICKAXE,GameData.Item.ADV_PICK]:return true
 	return false
 
 
@@ -39,7 +39,7 @@ static func snapshot(game) -> Dictionary:
 	var town_status: String = "街を利用できます" if state.town_ready else (game.world.ready_reason() if game.town.location_ok() else "A に停車し、全員と荷物の帰還後に街へ")
 	state.sections = [
 		{"title": "1 まずは 木材 → 採掘具 → 石 → 修理材", "body":
-			"停車中に木材を採取。作成でワークベンチを建設し、木製採掘具を作って仲間に装備します。岩場で石を採取できたら、石のピッケル（石2＋木材1）や応急修理板（石＋木材）を作れます。作成画面の不足素材から採取先を確認できます。\n現在の倉庫: 木材 %d / 石 %d / 応急修理板 %d\nワークベンチ: %s / 採掘具の装備者: %d人" % [state.wood, state.stone, state.repair, "設置済み" if state.workbench else "未設置", state.mining_equipped]},
+			"停車中に木材を採取。Fの「手作り」で木製採掘具を作って仲間に装備します。岩場で石を採取できたら、石のピッケル（石2＋木材1）や応急修理板（石＋木材）を作れます。製作画面で必要な素材を確認できます。\n現在の倉庫: 木材 %d / 石 %d / 応急修理板 %d\n作業台: %s / 採掘具の装備者: %d人" % [state.wood, state.stone, state.repair, "設置済み" if state.workbench else "未設置", state.mining_equipped]},
 		{"title": "2 次に試せる周回: 移動と車上狩猟（任意）", "body":
 			"移動で C を選び、経由地・停車予約・燃料見込みを確認して出発。A → B → C が基本の行き方です。走行中は左上の「車上狩猟」で対象を1体依頼できます。勝手には狩らず、徒歩採取は停車後です。生肉は作成の料理で食料にします。\n現在: %s\nタンク燃料 %.1f / 倉庫の食料 %d / 累計狩猟 %d体（この周回だけの記録ではありません）" % [state.location, state.fuel, state.food, state.hunted]},
 		{"title": "3 C で採取・運搬", "body":
@@ -47,7 +47,7 @@ static func snapshot(game) -> Dictionary:
 		{"title": "4 荷物を確定して街へ戻る", "body":
 			"現地の「帰還準備」で全員と荷物を集め、「帰還→横視点」で搬入を確定します。その後、移動で A を選び、停車後に「拠点・街 → 街に入る」。購買店では資源の売却や必要品の購入ができます。\n現在の街利用: %s\nB–D の倒木近道は開通するまで通れません。地図で通れる経路を確認してください。" % town_status},
 		{"title": "5 持ち帰った物で製作・装備", "body":
-			"強化の例は背負いフレーム。ワークベンチで木材・皮・鉄から作り、「仲間」の装備画面で仕事補助に持たせます。鉄鉱石は鉄そのものではなく、作成の精錬が必要です。精錬はタンク燃料も使います。材料不足や運搬待ちは既存の作成画面で確認できます。\n現在の倉庫: 木材 %d / 皮 %d / 鉄 %d\n背負いフレーム: 倉庫 %d / 装備中 %d人（製作した履歴を示すものではありません）" % [state.wood, state.hide, state.iron, state.frame_stock, state.frame_equipped]},
+			"強化の例は背負いフレーム。作業台で木材・皮・鉄から作り、「仲間」の装備画面で仕事補助に持たせます。鉄は不足分を鉄鉱石から自動で精錬します。精錬はタンク燃料も使います。材料不足や運搬待ちは製作画面で確認できます。\n現在の倉庫: 木材 %d / 皮 %d / 鉄 %d\n背負いフレーム: 倉庫 %d / 装備中 %d人（製作した履歴を示すものではありません）" % [state.wood, state.hide, state.iron, state.frame_stock, state.frame_equipped]},
 		{"title": "6 次の遠征を楽にする改善（任意）", "body":
 			"B/Dの保管庫は自分の備蓄、DのNPC給油所は資源とCrで復旧する有料給油です。Aの売買・修理・給油も引き続き使えます。Cの手押し車近道やA–B整地は運搬・移動を改善します。段差は背負い用で、車体の停車場所は変わりません。\n地域突破に必要なのは独立ボスの撃破・帰還確定とB–Dの倒木処理だけです。施設復旧・全舗装・前哨地の戦闘検証は必須ではありません。橋の修理・補強やドリル開拓はこの試遊版には未実装です。"},
 		{"title": "保存してから終える", "body":
@@ -97,17 +97,17 @@ static func recommendation(game, state: Dictionary) -> Dictionary:
 		return regional_recommendation(game, goal)
 	if not state.workbench:
 		if game.build_pending("workbench") > 0:
-			return {"id":"workbench_wait", "title":"作業台は依頼済み。材料と作業を確認", "body":"「作成 → 建設」で不足材料や作業待ちを確認できます。画面を閉じると仲間が採取・搬入・組み立てを進めます。この手引きを読んでいる間は一時停止しています。"}
-		return {"id":"workbench", "title":"まずは「作成」で作業台を建てよう", "body":"停車中の木材採取から始めます。「作成」でワークベンチを依頼してください。必要な木材は%d個です。依頼後は画面を閉じ、仲間の搬入・組み立てを待ちます。" % int(FacilityDB.def("workbench").cost.get(GameData.Item.WOOD, 0))}
+			return {"id":"workbench_wait", "title":"作業台は依頼済み。材料と作業を確認", "body":"「製作 → 建設・強化」で不足材料や作業待ちを確認できます。画面を閉じると仲間が採取・搬入・組み立てを進めます。この手引きを読んでいる間は一時停止しています。"}
+		return {"id":"workbench", "title":"まずは「建設・強化」で作業台を建てよう", "body":"停車中の木材採取から始めます。「建設・強化」で作業台を依頼してください。必要な木材は%d個です。依頼後は画面を閉じ、仲間の搬入・組み立てを待ちます。" % int(FacilityDB.def("workbench").cost.get(GameData.Item.WOOD, 0))}
 	if state.mining_equipped == 0:
-		return {"id":"mining_tool", "title":"採掘具を用意して仲間の装備を確認", "body":"「作成 → 道具」で木製採掘具を用意し、「仲間」で装備を確認してください。製作を依頼済みなら完了を待ちます。鉄鉱石（鉱床）にはピッケル（石のピッケル以上）が必要です。"}
+		return {"id":"mining_tool", "title":"採掘具を用意して仲間の装備を確認", "body":"「製作 → 手作り」で木製採掘具を用意し、「仲間」で装備を確認してください。製作を依頼済みなら完了を待ちます。鉄鉱石（鉱床）にはピッケル（石のピッケル以上）が必要です。"}
 	var completed: Dictionary = state.history.get("completed", {})
 	if completed.get("quarry_returned", false) and not completed.get("returned_a", false):
 		return {"id":"return_a", "title":"荷物を持ってAへ帰り、売買・補給", "body":"「移動」でAへ。停車して全員が戻ったら「拠点・街 → 街に入る」。購買店で余った資源を売り、食料を補充し、車両ヤードで給油できます。現在の所持数と価格を見て必要な分だけ取引してください。"}
 	if not completed.get("quarry_returned", false):
 		if not state.ore_tool_equipped:
 			var title := "「石のピッケル」を作って装備しよう"
-			var action := "作業台の「作成 → 道具」で石2＋木材1を使って作ります。石は木製採掘具で岩場から採れます。"
+			var action := "Fの「手作り」で石2＋木材1を使って作ります。石は木製採掘具で岩場から採れます。"
 			if game.storage.count_of(GameData.Item.HAMMER) > 0:
 				title = "倉庫の石のピッケルを装備しよう"
 				action = "倉庫に石のピッケルがあります。"
@@ -161,7 +161,7 @@ static func preparation_snapshot(game, state: Dictionary) -> Dictionary:
 	var completed: Dictionary = state.history.get("completed", {})
 	var visible: bool = game.world.phase == "stopped" and game.world.region == "a_start" and bool(completed.get("quarry_returned", false))
 	var smelt: Dictionary = game.processor.manual_status("smelt")
-	var body := "現在の倉庫：鉄鉱石 %d / 鉄 %d / 皮 %d\n「精錬」は鉄鉱石を鉄に加工し、タンク燃料を使います。依頼済み %d / 加工中 %d / 完成品未回収 %d。\n鉄板装甲：%s\nキット：倉庫 %d / 未予約 %d。装甲は左右共通で車体の被害を軽減し、仲間のHPを回復・強化する装備ではありません。\n背負いフレーム：倉庫 %d / 装備中 %d人。「フレーム」で製作し、収納後に「仲間・装備」で仕事補助へ。\n補給：食料 %d / タンク %.1f / 所持金 %d Cr / 仲間の最少HP %.0f。\n「街・補給」で余剰を売却し、食料・燃料を購入、ヤードで給油・修理。仲間の食事・休憩も確認してから地図で次の行先を選びます。\n%s\nここは現在の状態で、今回製作した履歴ではありません。装甲・フレーム・施設復旧はボスやB–D開通の必須条件ではありません。" % [state.ore,state.iron,state.hide,int(smelt.queued)+int(smelt.loaded),smelt.active,smelt.output,armor_help,stored,available,state.frame_stock,state.frame_equipped,state.food,state.fuel,game.town.credits,min_hp,"街を利用できます。" if state.town_ready else "街は仲間と荷物の帰還・荷卸し後に利用できます。案内から勝手に呼び戻しません。"]
+	var body := "現在の倉庫：鉄鉱石 %d / 鉄 %d / 皮 %d\n鉄の不足分は鉄鉱石から自動で精錬し、タンク燃料を使います。依頼済み %d / 加工中 %d / 完成品未回収 %d。\n鉄板装甲：%s\nキット：倉庫 %d / 未予約 %d。装甲は左右共通で車体の被害を軽減し、仲間のHPを回復・強化する装備ではありません。\n背負いフレーム：倉庫 %d / 装備中 %d人。「設備クラフト」で製作し、収納後に「仲間・装備」で仕事補助へ。\n補給：食料 %d / タンク %.1f / 所持金 %d Cr / 仲間の最少HP %.0f。\n「街・補給」で余剰を売却し、食料・燃料を購入、ヤードで給油・修理。仲間の食事・休憩も確認してから地図で次の行先を選びます。\n%s\nここは現在の状態で、今回製作した履歴ではありません。装甲・フレーム・施設復旧はボスやB–D開通の必須条件ではありません。" % [state.ore,state.iron,state.hide,int(smelt.queued)+int(smelt.loaded),smelt.active,smelt.output,armor_help,stored,available,state.frame_stock,state.frame_equipped,state.food,state.fuel,game.town.credits,min_hp,"街を利用できます。" if state.town_ready else "街は仲間と荷物の帰還・荷卸し後に利用できます。案内から勝手に呼び戻しません。"]
 	return {"visible":visible,"armor_status":stage,"armor_available":available,"armor_stock":stored,"ore":state.ore,"iron":state.iron,"food":state.food,"body":body}
 
 static func regional_recommendation(game, goal: Dictionary) -> Dictionary:
@@ -217,7 +217,7 @@ static func _jade_guide(game, state:Dictionary) -> Dictionary:
 			title = "D 営業中　移動（M）で給油の見積り　＋%.1f ／ %d Cr" % [fuel.amount, fuel.cost] if fuel.amount > 0 else "D 営業中　満タン。「移動」で4つの採集地へ直行"
 	elif state.at_quarry:
 		title = "「移動」で4つの採集地に戻り、場所か加工場を選ぼう"
-		body = "鉄鉱石は精錬してから作業台で使います。"
+		body = "作業台で鉄が足りなければ鉄鉱石から自動精錬します。"
 	elif state.town_ready:
 		title = "交易所で素材を渡すか、整備ヤードで給油できます"
 		if state.iron>0 or state.ore>0:
@@ -257,8 +257,8 @@ static func _jade_guide(game, state:Dictionary) -> Dictionary:
 		{"title":title, "body":body},
 		{"title":"舟の倉庫　木材 %d　石 %d　鉄鉱石 %d　鉄 %d" % [state.wood,state.stone,state.ore,state.iron],
 		 "body":"谷の「集めるものを選ぶ」から「旅支度」で木材18・石6・鉄鉱石3を仲間が集めます。箱やバッグの荷は、舟に届くまで数えません。"},
-		{"title":"走行中の加工", "body":"帰り道に右上の「鉄を作る」で鉄鉱石を溶かせます。炉Lv1では鉱石3個を燃料6でまとめて鉄3個に。注文を押し直すと未着手分を優先します。"},
-		{"title":"4つの採集地　舟の加工場", "body":"鉄鉱石を鉄に精錬。作業台を Lv1 に強化（木材1・鉄1・6 Cr）すると、鉄製ピッケル（木材2・鉄1）を作れます。ネズ吉に装備すると、広い橋の東の硬い鉄露頭を掘れます。"},
+		{"title":"走行中の加工", "body":"帰り道に右上の「鉄を作る」で鉄鉱石を溶かせます。精錬炉Lv.2から3個ずつ自動でまとめます。注文を押し直すと未着手分を優先します。"},
+		{"title":"4つの採集地　舟の加工場", "body":"鉄の不足分は自動で精錬。作業台をLv.2に強化（木材1・鉄1）すると、鉄製ピッケル（木材2・鉄1）を作れます。ネズ吉に装備すると、広い橋の東の硬い鉄露頭を掘れます。"},
 		{"title":"C　集荷箱（木材2・石1）", "body":"橋のたもとに箱を置き、鉄鉱石6個の回収目標で荷車1便にまとめます。少量なら箱なしで各自のバッグから舟へ直送。露頭の近くでは突進に注意。"},
 		{"title":"C　風鳴りの段丘", "body":path},
 		{"title":"C　白潮の干潟　潮麻 %d　澄晶 %d" % [game.storage.count_of(GameData.Item.TIDE_FLAX),game.storage.count_of(GameData.Item.PRISM)],

@@ -5,7 +5,7 @@ extends RefCounted
 ## 進行の考え方（素材 → 製作物 → 設備 → 新しい製作物）:
 ##  - 最初は「手作業」（加工設備）でできる簡単なものだけ。ベッドもまだない。
 ##  - 建設で設備を建てると、その設備を「必要設備」にしている製作物・設備が作れるようになる。
-##      手作業 → ワークベンチ → ベッドなど → （将来）上位の製作設備 → 専門設備 …
+##      手作業 → 作業台 → ベッドなど → （将来）上位の製作設備 → 専門設備 …
 ##  - 何を建てるかはプレイヤーが決める（建設の画面 / Bキー）。材料の運搬と組み立ては仲間が自動で行う（加工と同じ仕組み）。
 ##
 ## 「必要設備」の書き方:
@@ -48,14 +48,14 @@ const FACILITIES := {
  },
  "parallel_bench": {
   "recovered_item": GameData.Item.PARALLEL_BENCH_PACK,
-  "name":"加工台増設（2枠）", "desc":"加工枠1→2。二人が一作業ずつ並列加工。材料・時間の割引なし",
+  "name":"加工枠の増設", "desc":"加工枠1→2。二人が一作業ずつ並列加工。材料・時間の割引なし",
   "cost":{GameData.Item.WOOD:4,GameData.Item.IRON:2},"time":8.0,"field":GameData.Field.DEV,
   "max":1,"requires":"workbench","station":false,"room":"workshop","dx":[28.0],
   "sprite":"res://assets/base/workbench.png","frame":Vector2i(16,9),"stride":18,"frames":3,"effects":[],
  },
 	"workbench": {
 		"recovered_item": GameData.Item.WORKBENCH_PACK,
-		"name": "ワークベンチ", "desc": "手作業では作れない道具・設備をつくる作業台",
+		"name": "作業台", "desc": "手作業では作れない道具・設備をつくる作業台",
 		"cost": {GameData.Item.WOOD: 3}, "time": 6.0, "field": GameData.Field.DEV,
 		"max": 1, "requires": "", "station": true,
 		"room": "workshop", "dx": [9.0],
@@ -135,7 +135,7 @@ static func sprite_spec(id: String) -> Dictionary:
 	return {"cell": d["frame"], "stride": d["stride"], "frames": d["frames"]}
 
 
-## 建設を「レシピ」にしたもの。加工と同じ仕組み（運搬 → 加工設備／ワークベンチで作業）に流せる。
+## 建設を「レシピ」にしたもの。加工と同じ仕組み（運搬 → 加工設備／作業台で作業）に流せる。
 ## "out" は -1（アイテムを作らない）、"build" に設備の id を持つ。作業する場所は "station"（＝必要設備）。
 static func recipe_of(id: String) -> Dictionary:
 	var d: Dictionary = FACILITIES[id]

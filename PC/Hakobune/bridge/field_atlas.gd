@@ -234,15 +234,12 @@ func refresh():
 	var river_mined:bool=visit.has("relay") and visit.has("spots") and not visit.spots.any(func(row):return row[2]=="rich")
 	var hint:="どこからでも出発できます。集めたいものを見つけよう。"
 	if pick:
-		hint="鉄製ピッケルを装備中。谷の硬い岩を試そう。" if not visit.get("boots",false) else "磯靴とピッケルを装備中。干潟で晶柱を掘れます。"
+		hint="ピッケルを装備中。谷の硬い岩を試そう。" if not visit.get("boots",false) else "磯靴とピッケルを装備中。干潟で晶柱を掘れます。"
 		idx=2 if visit.get("boots",false) else 0
 		if idx==0 and river_mined:
 			hint="川辺の硬い岩は採り終えました。段丘で鉄鉱石を集めると、磯靴を作れます。"
 			idx=1
-	elif not worn and g.town.credits<6 and g.storage.count_of(GameData.Item.WOOD)>=7:
-		hint="道具のために街の交易所でお金を作ろう。走りながら鉄鉱石を鉄にできます。"
-		idx=5
-	elif enough or worn or g.storage.count_of(GameData.Item.PICKAXE)>0:
+	elif enough or worn or g.storage.count_of(GameData.Item.PICKAXE)+g.storage.count_of(GameData.Item.ADV_PICK)>0:
 		hint="加工場で鉄製ピッケルの準備をしよう。足りない材料もそこで分かります。"
 		idx=4
 	else:

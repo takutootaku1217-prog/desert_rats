@@ -3,11 +3,10 @@ extends PanelContainer
 ## request_order, the crew carries both ways, the hold credits the receipt.
 const SMELT := "smelt"
 const BATCH := "smelt_batch"
-const Upgrade := preload("res://bridge/quarry_equipment_upgrades.gd")
 const PATCH := "repair_stone"
 const IRON := GameData.Item.IRON
 const ORE := GameData.Item.IRON_ORE
-const NAMES := {SMELT:"鉄",BATCH:"まとめ精錬",PATCH:"修理板"}
+const NAMES := {SMELT:"鉄",BATCH:"鉄",PATCH:"修理板"}
 var game
 var header:Label
 var status:Label
@@ -85,19 +84,21 @@ func outstanding(id:String) -> Dictionary:
 		if record.recipe==id and not record.cancelled and record.stored<0: return record
 	return {}
 
-# Never replace an accepted order when the furnace level, ore balance
-# or priority changes. With less than three free ore use the normal recipe.
+# An ingot order gets its receipt at delivery. Until then it lives in the
+# shared queue or in the arms of the worker taking ore to the furnace.
+func underway(id:String) -> bool:
+	if waiting(id)>0 or not outstanding(id).is_empty():return true
+	for r in game.processor.incoming:
+		if r.id==id:return true
+	return false
+
 func smelting_choice()->String:
-	for id in [SMELT,BATCH]:
-		if not outstanding(id).is_empty():return id
-	if game.quarry_upgrades and game.quarry_upgrades.levels.furnace>0 and room_for(BATCH)>0:
-		return BATCH
-	return SMELT
+	return BATCH if not underway(SMELT) and underway(BATCH) else SMELT
 
 func next_use()->String:
 	if not game.quarry_upgrades:return ""
 	for unit in game.workers:
-		if unit.tools.get("mine",-1)==GameData.Item.PICKAXE:
+		if unit.tools.get("mine",-1) in [GameData.Item.PICKAXE, GameData.Item.ADV_PICK]:
 			var visit:Dictionary=game.get_meta("jade_valley",{})
 			if visit.get("tip",false):
 				var spots:Array=visit.get("tide",{}).get("spots",[])
@@ -110,17 +111,16 @@ func next_use()->String:
 			if visit.get("boots",false):return "磯靴で干潟の晶柱へ　澄晶2・潮麻1で澄晶刃"
 			if visit.get("wind",{}).get("receipts",0)>=3:
 				return "段丘で磯靴 → 干潟の晶柱　鉄%d/1　石%d/1" % [uncommitted(IRON),uncommitted(GameData.Item.STONE)]
-			return "%sの鉄製ピッケル　谷・段丘の硬い露頭へ" % unit.char_name
-	if game.storage.count_of(GameData.Item.PICKAXE)>0:return "鉄製ピッケルは倉庫にあります。舟の加工場で装備"
+			return "%sの%s　谷・段丘の硬い露頭へ" % [unit.char_name, ItemDB.name_of(unit.tools.mine)]
+	if game.storage.count_of(GameData.Item.PICKAXE)+game.storage.count_of(GameData.Item.ADV_PICK)>0:return "倉庫のピッケルを仲間に装備"
 	var pick:=GameData.recipe_by_id("tool_pick")
-	var bench:Dictionary=Upgrade.DEFINITIONS.workbench
+	var bench:Dictionary=GameData.UPGRADES["upgrade:workbench:2"]
 	var base:bool=game.quarry_upgrades.levels.workbench==0
 	var label:="作業台と鉄製ピッケル" if base else "鉄製ピッケル"
 	# Only show presently unreserved material, never carried ore as finished iron.
 	for k in [IRON,GameData.Item.WOOD]:
-		var price:=int(pick["in"][k])+(int(bench.materials[k]) if base else 0)
+		var price:=int(pick["in"][k])+(int(bench["in"][k]) if base else 0)
 		label+="　%s%d/%d" % [("鉄" if k==IRON else "木"),uncommitted(k),price]
-	if base:label+="　%d/%d Cr" % [game.town.credits,bench.credits]
 	return label
 
 # Both layouts use the same offer. Snapshot scalar IDs, never live records.
@@ -135,13 +135,15 @@ func _offer(id:String) -> Dictionary:
 	var pending:=[]
 	var paused:=false
 	var first:=true
-	if not orders.is_empty():
-		for queue in [game.production_orders,game.craft_queue]:
-			for q in queue:
-				if q.id!=id:continue
-				pending.append([q.get("handoff_id",0),q.n,q.get("paused",false)])
-				if q.get("paused",false):paused=true
-				if queue[0].id!=id:first=false
+	for queue in [game.production_orders,game.craft_queue]:
+		for q in queue:
+			if q.id!=id:continue
+			pending.append([q.get("handoff_id",0),q.n,q.get("paused",false)])
+			if q.get("paused",false):paused=true
+	if not pending.is_empty():
+		var sequence:Array=game.work_orders.keys()
+		first=not sequence.is_empty() and sequence[0]==game.work_orders.key_of(id)
+	if orders.is_empty() and underway(id):orders.append([id,waiting(id)])
 	return {"id":id,"orders":orders,"qty":room_for(id) if orders.is_empty() else 0,
 		"pending":pending,"paused":paused,"first":first}
 
@@ -182,22 +184,23 @@ func prioritize(id:String,button:Button=null) -> void:
 			inspected=id
 			return
 		game.request_order(id,qty)
-	ProductionPlan.manage_pending(game,id,"first")
+	game.work_orders.manage(game.work_orders.key_of(id),"first")
 	game.base_view.set_travel_cabin(true)
-	print("PASSAGE priority ",id," ore=",game.storage.count_of(ORE)," iron=",game.storage.count_of(IRON)," fuel=",game.base.fuel," waiting=",game.production_orders.map(func(q): return q.handoff_id))
 
 func detail(id:String) -> String:
 	var row:=outstanding(id)
 	if row.is_empty():
+		if waiting(id)>0:return preload("res://ui/craftdesk/plan.gd").status(game,id)
+		if underway(id):return "仲間が材料を運んでいます"
 		if room_for(id)<=0:
 			if id==PATCH:
 				return "修理板に木材1・石1が必要　谷の近場で補給"
 			if game.storage.count_of(ORE)>0: return "鉄鉱石が不足　倉庫の鉱石は他の仕事で予約中"
 			return "鉄鉱石が不足　谷で掘って舟に届けよう"
 		if id==PATCH:return "木材1＋石1 → 修理板1"
-		if game.base.fuel<ProductionPlan.FURNACE_DISPATCH_FUEL:return "精錬はタンク燃料%d以上で搬入" % int(ProductionPlan.FURNACE_DISPATCH_FUEL)
-		if id==BATCH:return "炉Lv1　鉄鉱石3＋燃料6 → 鉄3"
-		return "鉄鉱石1＋燃料3 → 鉄1　最大3個ずつ"
+		var burn:=int(game.workshop_levels.fuel(GameData.recipe_by_id(SMELT)))
+		if game.base.fuel<burn:return "精錬はタンク燃料%d以上で搬入" % burn
+		return "鉄鉱石1＋燃料%d → 鉄1　最大3個ずつ" % burn
 	if row.finished>=0: return "完成品を倉庫へ"
 	if row.started>=0: return "加工中"
 	if row.materials>=0: return "仲間を待っています"
@@ -241,7 +244,7 @@ func refresh(active:bool) -> void:
 		elif row.recipe==PATCH:boards+=landed
 	# A handoff receipt counts deliveries even if an item was used later.
 	# Do not count a completed board still in the lane or in someone's hands.
-	if boards or not outstanding(PATCH).is_empty():
+	if boards or underway(PATCH):
 		var kits:int=game.storage.count_of(GameData.Item.REPAIR_KIT)
 		header.text="倉庫　鉄鉱石%d　鉄%d　修理板%d　今便 鉄+%d 板+%d"%[ore,iron,kits,stored,boards]
 	else:
@@ -250,12 +253,12 @@ func refresh(active:bool) -> void:
 	var order_id:=smelting_choice()
 	var focus:=selected
 	if focus=="":
-		focus=order_id if not outstanding(order_id).is_empty() or outstanding(PATCH).is_empty() else PATCH
-	elif outstanding(focus).is_empty() and not inspected:
-		if not outstanding(PATCH).is_empty():focus=PATCH
-		elif not outstanding(order_id).is_empty():focus=order_id
+		focus=order_id if underway(order_id) or not underway(PATCH) else PATCH
+	elif not underway(focus) and not inspected:
+		if underway(PATCH):focus=PATCH
+		elif underway(order_id):focus=order_id
 	var info:=detail(focus)
-	if not outstanding(focus).is_empty():
+	if underway(focus):
 		info="%s　%s" % [NAMES[focus],info]
 		if waiting(focus)>0:info+="　待ち %d" % waiting(focus)
 	elif (stored or boards) and not inspected:
@@ -266,8 +269,8 @@ func refresh(active:bool) -> void:
 	status.text="材料か注文が変わりました。もう一度選んでね" if Time.get_ticks_msec()<_retry_until else info
 	var guided:bool=game.get_meta("guide_on",true)
 	provision.visible=guided
-	var smelting:bool=not outstanding(order_id).is_empty()
-	var can_smelt:bool=not smelting and room_for(order_id)>0 and game.base.fuel>=ProductionPlan.FURNACE_DISPATCH_FUEL
+	var smelting:bool=underway(order_id)
+	var can_smelt:bool=not smelting and room_for(order_id)>0 and game.base.fuel>=game.workshop_levels.fuel(GameData.recipe_by_id(SMELT))
 	var to_town:bool=game.quarry_town_loop!=null and game.quarry_town_loop.destination=="a_start"
 	var suggest:bool=guided and can_smelt and to_town and iron<2 and not stored and game.quarry_upgrades.levels.workbench==0
 	UIKit.prompt(smelt,suggest)
@@ -279,7 +282,7 @@ func refresh(active:bool) -> void:
 		else:
 			provision.text="街の依頼　%s　使える分 %d個"%[game.town.supply_text(),game.town.available(game.town.supply_item)]
 	elif not to_town and not smelting and not can_smelt and iron==0:provision.text="移動は自動です。着いたら場所を選ぼう。"
-	smelt.tooltip_text=("炉Lv1。鉄鉱石3個・燃料6で鉄3個。" if order_id==BATCH else "最大3回。鉄鉱石1個と燃料3で鉄1個。")+"手配済みなら着手前の順だけ変更。"
+	smelt.tooltip_text="鉄1個に鉄鉱石1・燃料%d。最大3個。再選択で未着手分を優先。" % int(game.workshop_levels.fuel(GameData.recipe_by_id(SMELT)))
 	if state!=info:
 		state=info
 		print("PASSAGE ",state," iron=",iron," ore=",ore," received=",stored," at=",game.processing_handoff.clock)

@@ -1,6 +1,5 @@
 class_name ProductionPlan
 extends RefCounted
-const FURNACE_DISPATCH_FUEL := 25.0
 
 static func defaults() -> Dictionary:
 	return {GameData.Item.FOOD:{"enabled":true,"target":12},GameData.Item.FUEL:{"enabled":true,"target":8},GameData.Item.REPAIR_KIT:{"enabled":true,"target":6}}
@@ -15,7 +14,7 @@ static func rank(g,r:Dictionary) -> int:
 	return 2 if r.get("manual",false) or r.has("build") or r.get("build_request",false) else 1
 
 static func ready(g,r:Dictionary) -> bool:
-	return not r.is_empty() and CraftDB.recipe_lock(str(r.get("id", "")), g).is_empty() and g.has_facility(GameData.recipe_station(r)) and AutoCraftGuard.allows(g,r) and g.storage.transform_limit(r)>0 and (r.tank_fuel<=0.0 or g.base.fuel>=FURNACE_DISPATCH_FUEL)
+	return not r.is_empty() and CraftDB.recipe_lock(str(r.get("id", "")), g).is_empty() and g.has_facility(GameData.recipe_station(r)) and AutoCraftGuard.allows(g,r) and g.storage.transform_limit(r)>0 and g.base.fuel>=g.workshop_levels.fuel(r)
 
 static func finished(g,item:int) -> int:
 	var n:int=g.storage.count_of(item)+g.workshop_count(item)
@@ -35,60 +34,13 @@ static func future(g,item:int) -> int:
 ## The quarry market may ask for every explicitly ordered unit before selling
 ## materials. The voyage uses the same figure before ordinary refill.
 static func held_for_orders(g, all_units := false) -> Dictionary:
-	var needed := requested_inputs(g, all_units)
-	for it in needed: needed[it] = maxi(0, int(needed[it]) - g.workshop_available(it))
-	return needed
+	return g.work_orders.reserved(all_units)
+
 
 static func requested_inputs(g, all_units := false) -> Dictionary:
-	var needed:Dictionary={}
-	var seen:Dictionary={}
-	for q in g.production_orders:
-		if not all_units and seen.has(q.id):continue
-		seen[q.id]=true
-		var r:=GameData.recipe_by_id(q.id)
-		var units := int(q.n) if all_units else 1
-		for it in r["in"]:needed[it]=int(needed.get(it,0))+int(r["in"][it])*units
-	if g.build_queue.is_empty():
-		return needed
-	if all_units:
-		_add_build_inputs(g,needed)
-		return needed
-	# Keep the automatic refill scheduler's next-batch policy unchanged.
-	for id in g.build_queue:
-		var packed:=FacilityDB.packed_item_of(id)
-		if packed>=0 and g.packed_in_transit(packed)>0:continue
-		for it in g.build_cost(id):needed[it]=int(needed.get(it,0))+int(g.build_cost(id)[it])
-	return needed
+	return g.work_orders.shopping_list(all_units)
 
-## 設置待ち2台に対して、完成品や製作中の1台を二度使わない。
-## 設置を引き受けた仲間の分はすでに build_queue から外れている。
-static func _add_build_inputs(g, needed:Dictionary) -> void:
-	var pending := {}
-	for id in g.build_queue:
-		pending[id] = int(pending.get(id,0)) + 1
-	for id in pending:
-		var count := int(pending[id])
-		var packed := FacilityDB.packed_item_of(id)
-		if packed >= 0:
-			# 工房棚の空き分は held_for_orders が最後に一度だけ引く。
-			var shelf: int = g.workshop_available(packed)
-			var coming: int = g.packed_in_transit(packed) - shelf + g._queued_transfer(packed,"to_workshop")
-			for w in g.workers:
-				if w.ai.state == CharacterAI.State.HAUL_MOVE and w.carrying == packed:
-					coming -= w.carry_n
-			count = maxi(0,count-coming)
-			var ready_packs := mini(count, AutoCraftGuard.available(g,packed) + shelf)
-			if ready_packs > 0:
-				needed[packed] = int(needed.get(packed,0)) + ready_packs
-				count -= ready_packs
-		if count == 0: continue
-		var cost: Dictionary = FacilityDB.def(id)["cost"]
-		for it in cost:
-			needed[it] = int(needed.get(it,0)) + int(cost[it]) * count
 
-## The normal voyage also leaves accepted town goods and expedition
-## tools alone. This is a query, not a second inventory reservation.
-## Urgent life-support orders still use the original emergency rule.
 static func spare_stock(g,item:int,claimant=null) -> int:
 	if g.get_meta("quarry_winch_trial",false) and g.quarry_town_loop!=null:
 		var free:int=g.quarry_town_loop.stock_for_recipe(item,claimant).sellable
@@ -151,7 +103,10 @@ static func refill(g, emergency_only:bool) -> Dictionary:
 static func valid(d, allow_workshop_batch := false) -> bool:
 	if not d is Dictionary or not d.get("orders",[]) is Array or not d.get("refill",{}) is Dictionary or not d.get("goals",{}) is Dictionary:return false
 	for q in d.get("orders",[]):
-		if q is Dictionary and not q.get("paused", false) is bool: return false
+		if not q is Dictionary or not q.get("paused", false) is bool: return false
+		if q.has("artisan") and (not q.artisan is int or q.artisan < 0 or q.get("id") not in GameData.HAND_RECIPES): return false
+		if q.has("hand_time") and (not q.has("artisan") or not ResourceRegeneration.number(q.hand_time) or q.hand_time < 0.0 or q.hand_time > 3.0): return false
+		if GameData.UPGRADES.has(q.get("id","")) and (q.get("n") != 1 or q.has("handoff_id")): return false
 		if q is Dictionary and q.get("id") == "smelt_batch" and not allow_workshop_batch: return false
 		if not q is Dictionary or not q.get("id") is String or GameData.recipe_by_id(q.id).is_empty() or not q.get("n") is int or q.n<=0 or q.n>999 or not q.get("batch") is bool:return false
 	for it in d.get("refill",{}):
@@ -172,7 +127,7 @@ static func order_reason(g,r:Dictionary) -> String:
 	if not g.has_facility(station):return FacilityDB.name_of(station)+"が必要"
 	if not AutoCraftGuard.allows(g,r):return "素材不足"
 	if g.storage.transform_limit(r)<=0:return "積載満杯"
-	if r.tank_fuel>0.0 and g.base.fuel<25.0:return "加工用燃料不足"
+	if g.base.fuel<g.workshop_levels.fuel(r):return "加工用燃料不足"
 	var emergency:=refill(g,true)
 	if not emergency.is_empty():return "緊急"+ItemDB.name_of(emergency.out)+"を優先中"
 	if g.processor.free_slots()<=0:return "加工枠待ち"

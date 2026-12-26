@@ -227,7 +227,7 @@ static func _use_tip(item:int) -> String:
 		I.FOOD:return "お腹がすくと、仲間が倉庫の食料を取りに行きます。"
 		I.FUEL:return "仲間が倉庫から機関室へ運びます。1個で燃料が最大%d増えます。"%int(GameData.FUEL_ITEMS[I.FUEL])
 		I.REPAIR_KIT:return "傷んだ所に1枚使うと、耐久が最大%d回復します。"%int(GameData.REPAIR_AMOUNT)
-		I.IRON_ORE:return "まとめ精錬なら同じ量の鉄を少ない燃料で作れます。炉の強化が必要です。"
+		I.IRON_ORE:return "精錬炉の強化で燃料を節約。3個分が揃えば自動でまとめて精錬します。"
 		I.PICKAXE:return "谷の硬い鉄と晶柱を掘れるようになります。"
 		I.ARMOR_PLATE_KIT:return "倉庫に届いたら、舟の改造で鉄板装甲に使えます。"
 		I.THORN_CREEL,I.TIDE_FLAX,I.PRISM,I.HORN_CHIP,I.CARAPACE,I.MACHINE_PARTS,I.RECOVERY_WINCH:return ItemDB.effect_text(item)

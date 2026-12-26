@@ -271,6 +271,7 @@ func _gear(c) -> void:
 		var bag = person.bag
 		var cost: Dictionary = bag.cost()
 		var rank: String = ["標準の工具","鉄製ピッケル","澄晶刃"][clampi(f.pick(j),1,3)-1]
+		if f.pick(j)==2 and f.main.workers[j].tools.get("mine",-1)==GameData.Item.ADV_PICK: rank="高性能ピッケル"
 		if f.boots and f.boot_owner==j: rank+="・磯靴"
 		_line(c,"%s　%s"%[person.name,rank],Rect2(461,y,398,31),18,MINT)
 		var costs: PackedStringArray = []

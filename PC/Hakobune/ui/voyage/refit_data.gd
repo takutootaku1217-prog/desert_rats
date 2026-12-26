@@ -48,7 +48,7 @@ static func armor(g, cargo: Dictionary) -> Dictionary:
 		Compare.metric("舟の防御",VehicleLoadout.defense(state),VehicleLoadout.defense(after)),
 		_hit(g,state,after),Compare.metric("装甲の重さ",before.weight,target.weight,true)]
 	var cost := GameData.recipe_by_id("armor_plate_kit")
-	var materials := "作業台　鉄 %d ＋ 皮 %d" % [cost["in"][GameData.Item.IRON],cost["in"][GameData.Item.HIDE]]
+	var materials := "作業台 Lv.2　鉄 %d ＋ 皮 %d" % [cost["in"][GameData.Item.IRON],cost["in"][GameData.Item.HIDE]]
 	var q: Dictionary = g.base._armor_comparison("plate")
 	var status := "鉄板装甲キット　倉庫 %d 個　使える数 %d 個" % [q.stock,q.available]
 	var note := "装着時に倉庫のキットを1個使います。"

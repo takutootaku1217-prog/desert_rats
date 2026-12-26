@@ -221,6 +221,7 @@ func hit(k: int, i: int) -> bool:
 		var grade: int = f.pick(i)
 		if grade==3: damage = 2
 		elif grade==2 and n.hp==n.maximum: damage = 2
+		if f.main.workers[i].tools.get("mine",-1)==GameData.Item.ADV_PICK: damage += 1
 		var bonus: int = f.wild.dig_bonus(i)
 		if bonus>0:
 			damage += bonus

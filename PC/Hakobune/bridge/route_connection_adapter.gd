@@ -196,6 +196,10 @@ func _on_storage_inventory_changed() -> void:
 ## full-screen field. Intercept their shortcuts *after* focused GUI controls
 ## (including Tab navigation), but before _unhandled_input can pause the tree.
 func _unhandled_key_input(event: InputEvent) -> void:
+	if is_visible_in_tree() and event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_K and game != null and session != null:
+		game.craft_ui.open_field(self,0,null)
+		get_viewport().set_input_as_handled()
+		return
 	if is_visible_in_tree() and event is InputEventKey and event.keycode in [KEY_M, KEY_F, KEY_TAB, KEY_G, KEY_V]:
 		get_viewport().set_input_as_handled()
 

@@ -29,7 +29,7 @@ static func street_text(location: String, free_ore: int, credits: int, tested :=
 	if p.short > 0:
 		if p.sale > 0 and free_ore >= TownDB.WINCH_ORE:
 			return "ウインチ用の鉄鉱石は確保済み。代金は売却か街の小口依頼で得られます。"
-		return "Cの作業台を強化すると鉄製ピッケルを作れます。回収ウインチの材料も同じ採石場で拾えます。"
+		return "舟の作業台をLv.2にすると鉄製ピッケルを作れます。回収ウインチの材料も同じ採石場で拾えます。"
 	if p.sale > 0:
 		return "ウインチなら鉄鉱石を%d個売り、購入用に%d個残せます。代金は小口依頼でも得られます。" % [p.sale,TownDB.WINCH_ORE]
 	return "材料と代金がそろった。「ウインチを見る」から購入できます。"

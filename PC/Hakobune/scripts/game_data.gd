@@ -211,7 +211,12 @@ const GROUND_WEIGHTS := {Item.WOOD: 4.0, Item.STONE: 3.0, Item.IRON_ORE: 1.5}
 ##  - station: 必要設備（data/facilities.gd の設備の id）。書かなければ手作業（加工設備）でできる。
 ##    その設備が拠点にないうちは作られず、あるときは仲間がその設備の場所で作る。
 ## 設備の建設もレシピの形で流れる（FacilityDB.recipe_of。"out" が -1、"build" に設備の id）。
+const HAND_RECIPES := ["tool_hammer", "tool_wood_pick", "tool_axe", "tool_wood_axe", "repair_stone", "repair_hide"]
 const RECIPES := [
+	{"id":"assemble_parts","name":"機械部品・組立","in":{Item.IRON:2,Item.WOOD:1},"out":Item.MACHINE_PARTS,
+		"n":1,"time":6.0,"tank_fuel":0.0,"field":Field.DEV,"station":"workbench"},
+	{"id":"cast_parts","name":"機械部品・鋳造","in":{Item.IRON_ORE:2,Item.STONE:1},"out":Item.MACHINE_PARTS,
+		"n":1,"time":5.0,"tank_fuel":3.0,"field":Field.DEV},
 	# Provisional balance: materials20 -> kit20 -> fitted plate20; no extra fuel after smelting.
 	{"id": "armor_plate_kit", "name": "鉄板装甲キット", "in": {Item.IRON: 3, Item.HIDE: 2}, "out": Item.ARMOR_PLATE_KIT, "n": 1,
 		"time": 6.0, "tank_fuel": 0.0, "field": Field.DEV, "station": "workbench"},
@@ -244,14 +249,14 @@ const RECIPES := [
 		"time": 3.0, "tank_fuel": 0.0, "field": Field.DEV},
 	# 木製段階の暫定値: 木2、3秒。既存IDは保存互換のため維持する。
 	{"id": "tool_wood_pick", "name": "木製採掘具", "in": {Item.WOOD: 2}, "out": Item.WOOD_PICK, "n": 1,
-		"time": 3.0, "tank_fuel": 0.0, "field": Field.DEV, "station": "workbench"},
+		"time": 3.0, "tank_fuel": 0.0, "field": Field.DEV},
 	{"id": "tool_wood_axe", "name": "木製の斧", "in": {Item.WOOD: 2}, "out": Item.WOOD_AXE, "n": 1,
-		"time": 3.0, "tank_fuel": 0.0, "field": Field.DEV, "station": "workbench"},
+		"time": 3.0, "tank_fuel": 0.0, "field": Field.DEV},
 	# ---- 採取の道具（data/gathering.gd）。誰かの道具の更新になるときだけ作る（Main.tool_wanted）----
 	{"id": "tool_hammer", "name": "石のピッケル", "in": {Item.STONE: 2, Item.WOOD: 1}, "out": Item.HAMMER, "n": 1,
-		"time": 3.0, "tank_fuel": 0.0, "field": Field.DEV, "station": "workbench"},
+		"time": 3.0, "tank_fuel": 0.0, "field": Field.DEV},
 	{"id": "tool_axe", "name": "石の斧", "in": {Item.STONE: 1, Item.WOOD: 2}, "out": Item.AXE, "n": 1,
-		"time": 3.0, "tank_fuel": 0.0, "field": Field.DEV, "station": "workbench"},
+		"time": 3.0, "tank_fuel": 0.0, "field": Field.DEV},
 	# 鉄は修理部品（鉄＋木材）にもすぐ使われて溜まらないので、道具に要る鉄は1個にしてある（修理資材や木材で高価さを出す）
 	{"id": "tool_pick", "name": "鉄製ピッケル", "in": {Item.IRON: 1, Item.WOOD: 2}, "out": Item.PICKAXE, "n": 1,
 		"time": 4.0, "tank_fuel": 0.0, "field": Field.DEV, "station": "workbench"},
@@ -275,12 +280,28 @@ const DEFAULT_RECIPE_PRIORITY := {
 }
 
 
-# Trial-only manual recipe. Canonical lookup also serves order, weight and
-# save validation. Ordinary production and presentation enumerate RECIPES.
+# Internal three-ingot operation. Existing order IDs remain readable.
 const QUARRY_BATCH_SMELT := {"id":"smelt_batch", "name":"まとめ精錬（鉄）",
 	"in":{Item.IRON_ORE:3}, "out":Item.IRON, "n":3, "time":7.0, "tank_fuel":6.0, "field":Field.DEV}
 
+const UPGRADES := {
+	"upgrade:workbench:2": {"upgrade":"workbench","to_level":2,"in":{Item.WOOD:1,Item.IRON:1},"time":5.0,
+		"effect":"鉄製工具・装甲・試作カービンを解放"},
+	"upgrade:workbench:3": {"upgrade":"workbench","to_level":3,"in":{Item.IRON:3,Item.WOOD:3,Item.STONE:2},"time":8.0,
+		"effect":"高性能ピッケル・機械部品の組立を解放"},
+	"upgrade:furnace:2": {"upgrade":"furnace","to_level":2,"in":{Item.STONE:2,Item.IRON:1},"time":5.0,
+		"effect":"3個まとめて精錬　鉄1個の燃料 3 → 2"},
+	"upgrade:furnace:3": {"upgrade":"furnace","to_level":3,"in":{Item.STONE:4,Item.IRON:3},"time":8.0,
+		"effect":"機械部品の鋳造　鉄1個の燃料 2 → 1"},
+}
+
 static func recipe_by_id(id: String) -> Dictionary:
+	if UPGRADES.has(id):
+		var op: Dictionary = UPGRADES[id].duplicate(true)
+		var bench: bool = op.upgrade == "workbench"
+		op.merge({"id":id,"name":("作業台" if bench else "精錬炉")+" Lv."+str(op.to_level),
+			"station":"workbench" if bench else "", "out":-1,"n":0,"tank_fuel":0.0,"field":Field.DEV})
+		return op
 	if id == "smelt_batch": return QUARRY_BATCH_SMELT
 	for r in RECIPES:
 		if r["id"] == id:
@@ -294,6 +315,7 @@ static func recipe_station(r: Dictionary) -> String:
 
 
 static func recipe_text(r: Dictionary) -> String:
+	if r.has("upgrade"): return r.name
 	var parts: Array = []
 	for it in r["in"]:
 		parts.append("%s×%d" % [ITEM_NAMES[it], r["in"][it]])

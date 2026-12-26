@@ -31,13 +31,15 @@ static func _rate(w, kind: String, tool: int) -> float:
 
 static func _grade(g, w, tool: int) -> int:
 	var i: int = g.workers.find(w)
-	if i < 0 or i >= 2 or tool != I.PICKAXE: return 1
+	if i < 0 or i >= 2 or tool not in [I.PICKAXE,I.ADV_PICK]: return 1
 	return 3 if g.get_meta("jade_valley", {}).get("tip", false) else 2
 
-static func strikes(grade: int) -> int:
+static func strikes(grade: int, tool: int=-1) -> int:
 	# Mirrors roam/forage.hit, fresh vein without a wildlife assistant.
 	var site: Array = load("res://scenes/roam/forage.gd").TYPES.vein
 	var hp: int = site[2]
+	if tool==I.ADV_PICK and grade>=2:
+		return ceili(hp/3.0) if grade==3 else 1+ceili(maxi(0,hp-3)/2.0)
 	if grade == 3: return ceili(hp * 0.5)
 	if grade == 2: return maxi(1, hp - 1)
 	return hp
@@ -61,7 +63,7 @@ static func preview(g, w, item: int) -> Dictionary:
 			if g.workers.find(w) in [0,1] and g.get_meta("quarry_winch_trial", false):
 				var before := _grade(g,w,old)
 				var after := _grade(g,w,item)
-				rows.append(metric("谷の鉄・打数", strikes(before), strikes(after), true))
+				rows.append(metric("谷の鉄・打数", strikes(before,old), strikes(after,item), true))
 				if after >= 2: tip = "硬い鉄と晶柱を掘れる" + ("。深層晶柱にも届く。" if after == 3 else "。")
 				elif before >= 2: tip = "交換すると谷の硬い鉄と晶柱は掘れません。"
 				else: tip = "谷の硬い鉄と晶柱には鉄製ピッケルが必要です。"

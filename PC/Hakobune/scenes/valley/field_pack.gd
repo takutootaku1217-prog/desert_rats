@@ -8,7 +8,10 @@ const COSTS := [
 ]
 const ITEMS := [GameData.Item.WOOD, GameData.Item.STONE, GameData.Item.IRON_ORE,
 	GameData.Item.MEAT, GameData.Item.CARAPACE,
-	GameData.Item.TIDE_FLAX, GameData.Item.PRISM, GameData.Item.HORN_CHIP, GameData.Item.VINE, GameData.Item.FOOD]
+	GameData.Item.TIDE_FLAX, GameData.Item.PRISM, GameData.Item.HORN_CHIP, GameData.Item.VINE, GameData.Item.FOOD,
+	GameData.Item.HIDE, GameData.Item.BONE, GameData.Item.REPAIR_KIT,
+	GameData.Item.HAMMER, GameData.Item.WOOD_PICK, GameData.Item.WOOD_AXE, GameData.Item.AXE,
+	GameData.Item.PICKAXE, GameData.Item.ADV_PICK, GameData.Item.IRON_AXE]
 
 var stock := Inventory.new()
 var level := 0
@@ -71,3 +74,38 @@ static func valid(data) -> bool:
 func restore(data:Dictionary) -> void:
 	level=data.level
 	stock.counts=data.items.duplicate()
+
+## Work on a proposed inventory so exchanging the last stack can free a slot.
+func _after(need:Dictionary, item:int, n:int) -> Dictionary:
+	if not stock.has_set(need): return {}
+	var after := stock.counts.duplicate()
+	for it in need: after[it] = count(it)-int(need[it])
+	if item>=0:
+		if item not in ITEMS:return {}
+		after[item] = int(after.get(item,0))+n
+	var used:=0
+	for value in after.values(): used+=ceili(float(value)/STACK)
+	return {"counts":after} if used<=capacity() else {}
+
+func can_make(r:Dictionary) -> bool:
+	return r.id in GameData.HAND_RECIPES and not _after(r["in"],r.out,r.n).is_empty()
+
+func make_one(r:Dictionary) -> bool:
+	if r.id not in GameData.HAND_RECIPES:return false
+	var result:=_after(r["in"],r.out,r.n)
+	if result.is_empty():return false
+	stock.counts=result.counts
+	stock.changed.emit()
+	return true
+
+func swap_tool(member, item:int) -> bool:
+	if not GatherDB.is_tool_item(item):return false
+	var slot:=GatherDB.slot_of_tool(item)
+	var old:int=member.tools.get(slot,-1)
+	if old==item:return true
+	var result:=_after({item:1},old,1)
+	if result.is_empty():return false
+	member.tools[slot]=item
+	stock.counts=result.counts
+	stock.changed.emit()
+	return true

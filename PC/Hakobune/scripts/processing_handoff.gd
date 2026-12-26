@@ -19,13 +19,14 @@ func select_port(port: String) -> bool:
 
 ## A refill is not a queued player order. Give it a receipt only once
 ## ingredients reach the actual station. A cancelled errand creates no row.
-func receive_refill(recipe: Dictionary, at: Vector2) -> void:
-	if recipe.has("handoff_id") or not recipe.get("automatic", false):
-		return
+func receive_delivery(recipe: Dictionary, at: Vector2) -> void:
+	if recipe.has("handoff_id") or recipe.has("upgrade") or recipe.has("build"): return
+	var refill: bool = recipe.get("automatic",false)
+	if not refill and not recipe.has("component_for") and not recipe.get("player_order",false): return
 	var arrived: Array = []
-	enqueue(arrived, recipe, 1, "original")
+	enqueue(arrived, recipe, 1, "original" if refill else "warehouse")
 	copy_binding(arrived[0], recipe)
-	records[recipe.handoff_id]["automatic"] = true
+	records[recipe.handoff_id]["automatic"] = refill
 	materials(recipe, at)
 
 func enqueue(queue: Array, recipe: Dictionary, units: int, port: String = "") -> void:

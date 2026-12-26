@@ -43,7 +43,10 @@ func _ready() -> void:
 		game.workers[1].char_name = "ニコ"
 	game.director.enabled = false
 	game.tool_auto = false
-	game.refill_settings.clear()
+	if start_winch:
+		for it in game.refill_settings:
+			game.refill_settings[it].target = game.storage.count_of(it)
+	else: game.refill_settings.clear()
 	game.base.add_facility("workbench", true)
 	if start_winch and not game.has_facility("bed"):
 		game.base.add_facility("bed", true)
@@ -54,6 +57,12 @@ func _ready() -> void:
 			worker.set_priority(job, 0)
 	game.workers[0].set_priority(GameData.Job.HAUL, 5)
 	game.workers[1].set_priority(GameData.Job.PROCESS, 5)
+	if start_winch:
+		game.workers[0].set_priority(GameData.Job.PROCESS, 3)
+		game.workers[1].set_priority(GameData.Job.HAUL, 3)
+		game.workers[2].set_priority(GameData.Job.REPAIR, 4)
+		game.workers[2].set_priority(GameData.Job.HAUL, 3)
+		game.workers[2].set_priority(GameData.Job.GATHER, 2)
 	if start_town_economy:
 		game.quarry_town_loop.record("start")
 	if start_upgrade:

@@ -289,13 +289,10 @@ func _show_wood_watch() -> void:
 	_wood_watch.show()
 
 func open_upgrade_panel() -> void:
-	if upgrade_panel == null or field != null or not _at_stopped_mine() or _state not in ["idle", "arrival_choice"]: return
-	_show_choice()
-	handoff_watch.hide()
-	_panel.hide()
-	_notice.hide()
-	upgrade_panel.show()
-	upgrade_panel.refresh()
+	if field != null: return
+	if upgrade_panel != null: upgrade_panel.hide()
+	if handoff_watch != null: handoff_watch.hide()
+	game.craft_ui.open_entry("build:workbench")
 
 func open_handoff_watch(recipe_id := "") -> void:
 	if handoff_watch == null or not _at_stopped_mine() or field != null: return
@@ -803,11 +800,11 @@ const TripGuide=preload("res://ui/first_loop_guide.gd")
 
 
 func _missing_pick_step() -> String:
-	if game.storage.count_of(GameData.Item.PICKAXE)>0:
-		return "倉庫の鉄製ピッケルを加工室で装備。"
+	if game.storage.count_of(GameData.Item.PICKAXE)+game.storage.count_of(GameData.Item.ADV_PICK)>0:
+		return "倉庫のピッケルを仲間に装備。"
 	if game.quarry_upgrades and game.quarry_upgrades.levels.workbench>0:
 		return "作業台で木材2・鉄1を使って製作し、装備。"
-	return "加工室で作業台Lv1へ　木材1・鉄1・6 Cr。"
+	return "製作で作業台Lv.2へ　木材1・鉄1。"
 
 
 func _refresh_stop_stock() -> void:
@@ -837,14 +834,14 @@ func _refresh_stop_stock() -> void:
 		_next_trip.text="晶柱に必要な磯靴は鉄製ピッケルと併用。\n段丘で鉄1・石1を使う。鉄鉱石は加工室で精錬。"
 	elif pick_ready:
 		_next_trip.text="鉄製ピッケルで硬い露頭へ。段丘で鉱石3を入庫。\n磯靴を作ると、白潮の干潟で澄晶を採れる。"
-	elif game.storage.count_of(GameData.Item.PICKAXE)>0:
-		_next_trip.text="倉庫に鉄製ピッケルあり。加工室で装備。\n谷・段丘の硬い露頭が掘れる。"
+	elif game.storage.count_of(GameData.Item.PICKAXE)+game.storage.count_of(GameData.Item.ADV_PICK)>0:
+		_next_trip.text="倉庫のピッケルを仲間に装備。\n谷・段丘の硬い露頭が掘れる。"
 	elif game.quarry_upgrades and game.quarry_upgrades.levels.workbench>0:
-		_next_trip.text="作業台Lv1　加工室で鉄製ピッケルを作れる。\n木材2・鉄1を用意。鉄鉱石は精錬してから使う。"
+		_next_trip.text="作業台Lv.2以上　鉄製ピッケルを頼める。\n木材2・鉄1を用意。鉄の不足分は自動精錬。"
 	elif game.storage.count_of(GameData.Item.IRON)>0:
-		_next_trip.text="加工室で作業台Lv1へ　木材1・鉄1・6 Cr。\n鉄製ピッケル用に木材2・鉄1を残そう。"
+		_next_trip.text="製作で作業台Lv.2へ　木材1・鉄1。\n鉄製ピッケル用に木材2・鉄1を残そう。"
 	elif game.storage.count_of(GameData.Item.IRON_ORE)>=3:
-		_next_trip.text="帰り道の右上から精錬。"+_town_note()+"\nお金と鉄で作業台を強化 → 鉄製ピッケルを装備。"
+		_next_trip.text="帰り道の右上から精錬。"+_town_note()+"\n木材と鉄で作業台を強化 → 鉄製ピッケルを装備。"
 	else:
 		_next_trip.text="谷の回収目標「旅支度」で木・石・鉄鉱石を入庫。\n"+_town_note()+"鉄鉱石3は道具用に残す。"
 	if visit.get("tip",false) and not visit.get("veil",false) and gem>0:

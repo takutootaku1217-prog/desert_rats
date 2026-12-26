@@ -101,7 +101,7 @@ func base():
 func free_slots() -> int:
 	var active := 0
 	for r in orders:
-		if r["tank_fuel"] <= 0.0 or base().fuel >= r["tank_fuel"]:
+		if base().fuel >= base().game.workshop_levels.fuel(r):
 			active += 1
 	return ORDER_CAP - active - incoming.size()
 
@@ -335,7 +335,7 @@ func work(delta: float, speed_of: Callable) -> void:
 	var b = base()
 	var book = b.game.processing_handoff
 	if book != null: book.work(current, delta)
-	var mult: float = speed_of.call(current["field"])
+	var mult: float = speed_of.call(current["field"]) * b.game.workshop_levels.rate(current)
 	if b.condition(GameData.Part.MACHINE) < GameData.PART_BAD:
 		mult *= 0.5                      # 加工設備が傷んでいると遅い
 	if b.game.has_meta("voyage_watch"):
@@ -347,7 +347,9 @@ func work(delta: float, speed_of: Callable) -> void:
 	b.wear(GameData.Part.MACHINE, GameData.MACHINE_WEAR_PER_SEC * delta)
 	if progress >= current["time"]:
 		var done: Dictionary = current
-		if done.has("build"):
+		if done.has("upgrade"):
+			b.game.workshop_levels.finish(done)
+		elif done.has("build"):
 			b.game.finish_build(done["build"])            # 建設: 設備が拠点にできる（アイテムは出ない）
 		else:
 			var grouped: bool = done.get("manual",false) and done.get("batch",false)
@@ -384,38 +386,31 @@ func work(delta: float, speed_of: Callable) -> void:
 
 ## 次に始まる注文（燃料が足りて、すぐ始められる先頭のもの。なければ空）。作業者が向かう設備を決めるのに使う。
 func _peek_next() -> Dictionary:
-	orders.sort_custom(func(a,b): return ProductionPlan.rank(base().game,a)>ProductionPlan.rank(base().game,b))
+	# Stable max: preserve player order within a priority class.
+	var first := -1
+	var best := {}
+	var g = base().game
 	for r in orders:
-		if r["tank_fuel"] <= 0.0 or base().fuel >= r["tank_fuel"]:
-			return r
-	return {}
+		if base().fuel < g.workshop_levels.fuel(r): continue
+		var score := ProductionPlan.rank(g,r)
+		if score > first:
+			first = score
+			best = r
+	return best
 
 
-## 次に加工する注文を選ぶ。炉を使うレシピは燃料が足りる時だけ。
 func _start_next() -> void:
-	_peek_next()
-	waiting_fuel = false
-	for i in orders.size():
-		var r: Dictionary = orders[i]
-		if r["tank_fuel"] > 0.0 and base().fuel < r["tank_fuel"]:
-			waiting_fuel = true
-			continue
-		if r["tank_fuel"] > 0.0:
-			base().consume_fuel(r["tank_fuel"])
-		current = r
-		progress = 0.0
-		orders.remove_at(i)
-		return
+	current = _peek_next()
+	waiting_fuel = current.is_empty() and not orders.is_empty()
+	if current.is_empty(): return
+	var spent: float = base().game.workshop_levels.fuel(current)
+	if spent > 0.0: base().consume_fuel(spent)
+	progress = 0.0
+	orders.erase(current)
 
 
-## 燃料待ちの注文しか残っていないか（作業者が張り付かないように）
 func only_blocked() -> bool:
-	if not current.is_empty() or not output.is_empty():
-		return false
-	for r in orders:
-		if r["tank_fuel"] <= 0.0 or base().fuel >= r["tank_fuel"]:
-			return false
-	return true
+	return current.is_empty() and output.is_empty() and _peek_next().is_empty()
 
 
 func is_active() -> bool:

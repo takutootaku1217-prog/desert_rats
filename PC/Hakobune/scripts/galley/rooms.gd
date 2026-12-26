@@ -38,6 +38,9 @@ static func draw_room(c: CanvasItem, base, slot: String, kind: String, rect: Rec
 		if base.has_facility("workbench"): layer(c, rect, "bench")
 		if base.has_facility("parallel_bench"): layer(c, rect, "parallel")
 		if base.has_facility("supply_cache"): layer(c, rect, "cache")
+		if base.game and base.game.workshop_levels:
+			var levels = base.game.workshop_levels
+			preload("res://scripts/galley/tooling.gd").paint(c,rect,levels.level("workbench"),levels.level("furnace"))
 	if base.processor == null:
 		return
 	var working := false

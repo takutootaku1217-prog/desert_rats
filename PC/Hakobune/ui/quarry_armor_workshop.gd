@@ -177,7 +177,7 @@ func _ingredients(goal: Dictionary, pending: bool, fitted: bool) -> void:
 	var extra: bool = pending or fitted or goal.kit_bank>0
 	var title := "キットをもう1個作るなら" if extra else "1　鉄板装甲キットを作る"
 	_say("Materials","装甲キットの作り方" if fitted else title,B.GOLD)
-	var bench := "作業台あり" if goal.bench_ready else "作業台が必要"
+	var bench := "作業台 Lv.2以上" if goal.bench_ready else "作業台 Lv.2が必要"
 	_say("Bench","%s　　基準 %.1f秒 ＋ 運ぶ時間"%[bench,recipe.time],B.MUTED if goal.bench_ready else B.ALERT)
 	var planned := ProductionPlan.requested_inputs(game,true)
 	var enough := true
@@ -245,8 +245,8 @@ func _delivery(data: Dictionary, goal: Dictionary, progress: String) -> void:
 		tint = B.GOLD
 		hint = "倉庫に届いた後で取り付けられます。"
 	elif not goal.bench_ready:
-		report = "作業台がありません"
-		hint = "建設画面で作業台を用意しよう。"
+		report = "作業台 Lv.2が必要です"
+		hint = "製作の「建設・強化」で作業台を強化しよう。"
 		tint = B.ALERT
 	elif not goal.capacity_ok:
 		report = "倉庫の空きが足りません"

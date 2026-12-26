@@ -441,7 +441,7 @@ func missing(j:Job,s:Spot) -> String:
 
 
 func iron_pick(j: Job) -> bool:
-	return crew_member(j).tools.get("mine", -1) == GameData.Item.PICKAXE
+	return crew_member(j).tools.get("mine", -1) in [GameData.Item.PICKAXE,GameData.Item.ADV_PICK]
 
 
 func _strike(j: Job) -> void:
@@ -453,7 +453,7 @@ func _strike(j: Job) -> void:
 	if s.item in [STONE, ORE] and s.art != "bedrock" and iron_pick(j):
 		var kind := "vein" if s.item == ORE else "rock"
 		var base := float(GatherDB.tool_def(GameData.Item.HAMMER).eff[kind])
-		var iron := float(GatherDB.tool_def(GameData.Item.PICKAXE).eff[kind])
+		var iron := float(GatherDB.tool_def(crew_member(j).tools.mine).eff[kind])
 		# Only apply the bonus on the finishing blow. Partial HP survives
 		# interruptions and switching workers never grants a free strike.
 		var hits := maxi(1,ceili(s.maximum * base / iron) - (1 if tip else 0))
@@ -816,8 +816,17 @@ func _layer() -> String:
 	if hud.preview_index>=0:return "preview"
 	return "fight" if encounter.selected else "play"
 
+func open_craft() -> void:
+	if not returning and not closing and controlled != null and main != null:
+		main.craft_ui.open_field(self,1 if controlled == worker else 0,bag_for(controlled))
+
 func _input(event: InputEvent) -> void:
 	if not encounter: return
+	if main and main.craft_ui.is_open(): return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_K:
+		get_viewport().set_input_as_handled()
+		open_craft()
+		return
 	# Stop the road's always-active navigation from receiving field clicks
 	# and shortcuts (notably F and the lower-left interrupt button).
 	if event is InputEventMouse or event is InputEventKey:

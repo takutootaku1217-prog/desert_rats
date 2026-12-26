@@ -78,9 +78,6 @@ func _street_guide() -> void:
   else:
    target="missions"
    hint="交易所に%sを%d個渡すと、%d Crもらえます。"%[kind,owed,town.supply_reward]
- elif game.get_meta("pick_goal",false) and not _pick_worn() and (town.credits<6 and game.quarry_upgrades.levels.workbench==0):
-  target="missions"
-  hint="作業台の強化にお金が必要です。依頼をこなすか、市場で余った素材を売れます。"
  elif town.winch_location()=="warehouse":
   target="market"
   hint="市場でウインチを装備しよう。旧採石場で荷台をつなげば、積める重さが%d増えます。"%VehicleLoadout.TOW_GAIN
@@ -94,7 +91,7 @@ func _street_guide() -> void:
   target="service"
   hint="このままだと帰りの燃料が心配です。「給油と修理」で値段を見よう。"
  elif game.get_meta("pick_goal",false) and not _pick_worn():
-  hint="鉄製ピッケルを作ろう。「4つの採集地」に着いたら舟の加工場へ。"
+  hint="Fで「設備クラフト」へ。鉄製ピッケルを選ぶと作業台の強化も頼めます。"
  elif town.winch_location()=="equipped":
   hint=WINCH_GOAL.street_text("equipped",0,0,game.quarry_town_loop.winch_demonstrated,VehicleLoadout.towing(game.base.vehicle_loadout)) if VehicleLoadout.towing(game.base.vehicle_loadout) else "ウインチ装備済み。「4つの採集地へ」から旧採石場に寄ると、車輪付きの荷台をつなげます。"
  if target!="missions" and not game.quarry_town_loop.departure_fuel_reason("c_quarry").is_empty():
@@ -269,7 +266,7 @@ func show_building_intro(id:String) -> void:
    "missions":"木材か石を6個で24 Cr。道具用に木材1と石2は取っておいてくれ。",
    "market":"谷で採れた素材を買い取るよ。鉄製ピッケルを作るなら、精錬用の鉄鉱石も残しておきな。",
    "service":"燃料と修理はここで。Dの旧給油所も直せば、街まで戻らずに次の便を出せるよ。",
-   "growth":"仲間の装備と休息を確認できるよ。作業台の強化はCに停車中、舟の加工場でね。"}
+   "growth":"仲間の装備と休息を確認できるよ。作業台の強化は舟の「製作」から頼めるよ。"}
   _intro_text(str(building.get("speaker","案内人")).trim_suffix("（仮）")+"　"+dialogue[id],18,Color("ffe4a3"))
   _intro_text(_stage_hint(),16,UIKit.C_DIM)
   var visit:=UIKit.button("用件を選ぶ",enter_building)
@@ -309,7 +306,7 @@ func open_prototype_growth() -> void:
  _readable(craft);_readable(crew)
  _intro_text("疲れた仲間は「休息」で休ませよう。",18,UIKit.MINT)
  if _winch:
-  _intro_text("硬い岩を掘りたい？　「4つの採集地」に着いたら、舟の加工場で鉄製ピッケルを作れます。",18,UIKit.C_TEXT)
+  _intro_text("硬い岩を掘りたい？　舟の作業台をLv.2に強化して鉄製ピッケルを作ろう。",18,UIKit.C_TEXT)
   var pick:=UIKit.button("◆ 目標を外す" if game.get_meta("pick_goal",false) else "鉄製ピッケルを目標にする",_pick_plan)
   _readable(pick);_body.add_child(pick)
  _refresh_summary()
@@ -358,7 +355,7 @@ func _open_winch_offer() -> void:
 
 func _stage_hint() -> String:
  if game.quarry_upgrades.levels.workbench == 0:
-  return "C 作業台強化＋鉄製ピッケル　木材3・鉄2・6 Cr　｜　D 給油所復旧　木材4・石2・12 Cr（給油代は別）" if not game.world.npc_service.restored() else "C 作業台強化＋鉄製ピッケル　木材3・鉄2・6 Cr。鉄は舟で鉄鉱石を精錬。"
+  return "作業台Lv.2＋鉄製ピッケル　木材3・鉄2　｜　D 給油所復旧　木材4・石2・12 Cr（給油代は別）" if not game.world.npc_service.restored() else "作業台Lv.2＋鉄製ピッケル　木材3・鉄2。鉄が足りなければ自動精錬。"
  if not game.world.npc_service.restored():
   return "D 給油所の復旧に木材4・石2・12 Cr。給油代も残せば、街を経由せず谷へ再出発できます。"
  return "D 給油所は営業中。CとDを直接往復できます。"
@@ -728,6 +725,12 @@ func _process(delta:float) -> void:
 # Esc closes the shop in a single step even while the amount has focus.
 # A save dialogue above the counter, however, owns its own input.
 func _input(event:InputEvent) -> void:
+ if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_F,KEY_B] and is_open() and not game.save_ui.is_open():
+  get_viewport().set_input_as_handled()
+  close()
+  if event.keycode==KEY_B:game.craft_ui.open_entry("build:workbench")
+  else:game.craft_ui.open()
+  return
  if not (event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE):return
  if (_market!=null or _service!=null) and is_open() and _panel.visible and not game.save_ui.is_open():
   get_viewport().set_input_as_handled()

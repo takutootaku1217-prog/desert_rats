@@ -162,7 +162,7 @@ func pay(cost:Dictionary)->bool:
 	return main.storage.take_set(cost)
 func item_name(k:int)->String:return GameData.ITEM_NAMES[k]
 func pick(i:int)->int:
-	return (3 if tip else 2) if i>=0 and i<2 and main.workers[i].tools.get("mine",-1)==I.PICKAXE else 1
+	return (3 if tip else 2) if i>=0 and i<2 and main.workers[i].tools.get("mine",-1) in [I.PICKAXE,I.ADV_PICK] else 1
 func notice(s:String,seconds:float=3.0):
 	headline=s
 	until=clock+seconds
@@ -660,8 +660,17 @@ func _key(k:int):
 		KEY_V:panel.show(3)
 		KEY_HOME:tracking=true
 
+func open_craft() -> void:
+	if main and not closing and not returning and active>=0 and active<crew.size():
+		main.craft_ui.open_field(self, active, crew[active].bag)
+
 func _input(event:InputEvent):
 	if closing or not hud:return
+	if main and main.craft_ui.is_open():return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_K:
+		get_viewport().set_input_as_handled()
+		open_craft()
+		return
 	if event is InputEventKey:
 		if event.pressed and not event.echo:_key(event.keycode)
 	elif event is InputEventMouseMotion:

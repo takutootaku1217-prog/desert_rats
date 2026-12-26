@@ -4,6 +4,7 @@ const Tame := preload("taming.gd")
 const P := Tame.Phase
 const Wild := preload("wildlife.gd")
 const PORTRAITS := [Rect2(492,641,168,63), Rect2(668,641,168,63)]
+const CRAFT := Rect2(382,650,104,48)
 const LOOK := Rect2(852,654,115,46)
 const SKY := preload("res://scenes/crew_motion/valley/sky_idle.png")
 const LEAVE := Rect2(218,20,114,54)
@@ -72,6 +73,9 @@ func over_ui(p: Vector2) -> bool:
 
 
 func press(pos: Vector2) -> bool:
+	if CRAFT.has_point(pos) and not game.returning and not game.encounter.menu:
+		game.open_craft()
+		return true
 	if hard_available() and HARD_TIP.has_point(pos):
 		show_hard()
 		return true
@@ -422,7 +426,7 @@ func _status() -> String:
 	var j = game.controlled
 	if game.clock >= game.message_until and game.bag_for(j).unloading: return "バッグの荷物を舟へ運ぶ"
 	if game.clock >= game.message_until and j.task == game.Task.WORK and j.target.item in [game.STONE, game.ORE]:
-		var tool := "鉄製ピッケル" if game.iron_pick(j) else "標準工具"
+		var tool := ItemDB.name_of(game.crew_member(j).tools.mine) if game.iron_pick(j) else "標準工具"
 		return "%s　%s　耐久%d/%d" % [tool, j.target.action(), j.target.hp, j.target.maximum]
 	if game.clock >= game.message_until and j.task==game.Task.IDLE:
 		return "仕事を選ぶと自動で動く" if game.team.goal.is_empty() else "次の仕事を確認中"
@@ -515,6 +519,7 @@ func _draw() -> void:
 		_crew_card(0,game.encounter.job)
 		_crew_card(1,game.worker)
 		_button(LOOK,"ニコの姿 G",game.cast.goggles_on)
+	if not game.returning and not game.encounter.menu: _button(CRAFT,"製作 K",false)
 	_button(LEAVE,"舟へ戻る",not game.team.message.is_empty() and game.team.goal.is_empty() and guide_enabled() and not game.relay.active() and not game.encounter.selected)
 	_panel(ORE_COUNT)
 	_text(Vector2(797,54),"鉄鉱石",16,MINT)

@@ -135,7 +135,7 @@ static func effect_text(item: int) -> String:
 		for kind in GatherDB.POINTS:
 			if GatherDB.slot_of_point(kind) == GatherDB.slot_of_tool(item):
 				parts.append(GatherDB.result_text(kind, item, int(GatherDB.tool_def(item)["need_rank"]), 1.0))
-		return "作業台で製作→Cで装備（自動割当も可）。適性を満たす場合の基準値：" + " ／ ".join(parts) + "。上位道具ほど同じ時間で多く採取。残量・袋・積載の空きまで。"
+		return "Fで製作→仲間に装備（自動割当も可）。適性を満たす場合の基準値：" + " ／ ".join(parts) + "。上位道具ほど同じ時間で多く採取。残量・袋・積載の空きまで。"
 	match item:
 		GameData.Item.HANDCART:
 			return "背負いフレームを材料に製作。Cの仕事補助枠へ装備し、一人で採取・運搬を8個まで運びます。重量35は装備中も計上。荷物・予約は保持し次の便から反映。拠点容量は増えません。"

@@ -206,7 +206,7 @@ static func work(c: CanvasItem,w,feet: Vector2,h: float,room: Rect2,lane,p:float
 	# passes, preserving the AI skill multiplier and the processor's timer.
 	if title == "tallow":
 		_render_fat(c,w,feet,h,room,second,at,d,p)
-	elif title in ["smelt", "smelt_batch"]:
+	elif title in ["smelt","smelt_batch","cast_parts","upgrade:furnace:2","upgrade:furnace:3"]:
 		_forge(c,w,feet,h,room,second,at,d,p)
 	elif title in ["repair_hide","bed_pack","thorn_creel"]:
 		_stitch(c,w,feet,h,room,second,at,d,p,title=="thorn_creel")

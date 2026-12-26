@@ -83,19 +83,15 @@ static func metrics(parent: Control, report: Dictionary, size := 16, current_onl
 
 static func locked_station(host, id: String) -> void:
 	var g = host.game
-	var which := "workbench" if id == "tool_pick" else "furnace"
-	var info: Dictionary = g.quarry_upgrades.status(which)
-	if info.level > 0: return
+	var which: String = g.workshop_levels.station_for(id)
+	if which.is_empty() or g.workshop_levels.locked_reason(id).is_empty(): return
+	var info: Dictionary = g.workshop_levels.status(which)
 	var tile := band(host._detail,6)
 	var needed := PackedStringArray()
 	for item in info.material_cost:
 		needed.append("%s ×%d" % [ItemDB.name_of(item),info.material_cost[item]])
-	needed.append("%d Cr" % info.credit_cost)
-	line(tile,info.name + "の強化に　" + "　".join(needed),17,UIKit.GOLD,435)
-	if g.world.phase == "stopped" and g.world.region == "c_quarry" and g.mine_arrival_gate.field == null:
-		button(tile,"舟の加工場で%sを見る" % info.name,host._open_upgrade.bind(which),true).name = "StationUpgrade"
-	else:
-		line(tile,"遠征先に着いたら「舟の加工場」で強化できます。",16,UIKit.C_TEXT,440)
+	line(tile,info.name + "　" + "　".join(needed),17,UIKit.GOLD,435)
+	button(tile,"建設・強化を見る",host.open_entry.bind(info.key),true).name = "StationUpgrade"
 
 static func material_row(host, r: Dictionary) -> void:
 	var g = host.game
@@ -195,15 +191,12 @@ static func side(host, e: Dictionary, ev: Dictionary, qty: int) -> void:
 	var id: String = e.id
 	if Compare.personal(e.out) or e.out == I.ARMOR_PLATE_KIT or id == "smelt_batch":
 		_compare(host,band(root),e)
-	elif id == "smelt" and g.quarry_upgrades != null:
+	elif id == "smelt":
 		var compare := band(root)
-		line(compare,"鉄をまとめて作るなら",18,UIKit.MINT)
-		var report := Compare.furnace()
-		line(compare,report.tip,16,UIKit.C_TEXT,250)
-		metrics(compare,report)
-		var lock: String = g.quarry_upgrades.locked_reason("smelt_batch")
-		if lock: line(compare,lock,16,UIKit.GOLD,250)
-		button(compare,"まとめ精錬を見る",host.open_entry.bind("smelt_batch"))
+		line(compare,"鉄1個につき燃料%d" % int(g.workshop_levels.fuel(GameData.recipe_by_id(id))),18,UIKit.MINT)
+		line(compare,"精錬炉Lv.2から3個ずつ自動でまとめて精錬。",16,UIKit.C_TEXT,250)
+		if g.workshop_levels.level("furnace") < 3:
+			button(compare,"精錬炉の強化を見る",host.open_entry.bind(g.workshop_levels.next_key("furnace")))
 	elif e.kind == "build":
 		var tile := band(root)
 		var spec := FacilityDB.def(id)

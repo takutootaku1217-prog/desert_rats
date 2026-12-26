@@ -328,6 +328,8 @@ func tick(delta: float) -> void:
 		return
 	if game.has_meta("voyage_watch") and game.get_meta("voyage_watch").duty_tick(self, delta):
 		return
+	if state in [State.SEARCH,State.IDLE] and not _urgent_life_need() and not return_request and not game.quarry.recalling():
+		if game.work_orders.hand_tick(ch, delta): return
 	match state:
 		State.IDLE:
 			ch.move_to_target(delta)
@@ -474,7 +476,7 @@ func tick(delta: float) -> void:
 				if haul_recipe.has("handoff_id"):
 					game.processing_handoff.materials(haul_recipe, ch.position)
 				elif haul_recipe.get("automatic",false) and game.processing_handoff!=null:
-					game.processing_handoff.receive_refill(haul_recipe,ch.position)
+					game.processing_handoff.receive_delivery(haul_recipe,ch.position)
 				game.processor.receive(haul_recipe)
 				haul_recipe = {}
 				ch.carrying = -1
@@ -1244,7 +1246,8 @@ func _try_start(job: int, single_unit_point: GatherPoint = null) -> bool:
 				return false
 			if r.has("build"):
 				game.claim_build(r["build"])       # 建設の依頼を待ちから外す（運搬をやめたら Processor.cancel_reservation が戻す）
-			if r.get("player_order",false): game.claim_order(r.id, r.get("handoff_id", 0), r.get("handoff_workshop",false))
+			if r.get("grouped_ore",false): game.claim_order("smelt",0,false,3)
+			elif r.get("player_order",false): game.claim_order(r.id, r.get("handoff_id", 0), r.get("handoff_workshop",false))
 			haul_recipe = r
 			p.reserve(r)
 			_set_state(State.HAUL_TAKE)

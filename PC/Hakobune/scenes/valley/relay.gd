@@ -147,7 +147,7 @@ func request(s: Map.Spot) -> void:
 		field.notice("回収を予約済みです")
 		return
 	if s.art=="rich" and not (field.iron_pick(field.worker) or field.iron_pick(field.encounter.job)):
-		field.notice("鉄製ピッケルが必要　舟の作業台Lv1")
+		field.notice("鉄製ピッケル以上が必要　作業台Lv.2から")
 		return
 	if not _capable(field.worker,s) and not _capable(field.encounter.job,s):
 		field.notice("担当できる仲間が療養中です")

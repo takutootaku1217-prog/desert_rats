@@ -70,15 +70,8 @@ static func snapshot(game, session = null) -> Dictionary:
 	var smelt_for_kit := mini(iron_missing, maxi(0, int(ordered_smelt.pending) - int(iron.unfunded)))
 	var recipe_units := ceili(float(iron_missing + int(iron.unfunded)) / int(smelt.n))
 	var ore_need := recipe_units * int(smelt["in"][ORE]) + int(ore.unfunded)
-	var num_batches := 0
-	var singles := recipe_units
-	var batch := GameData.recipe_by_id("smelt_batch")
-	var fuel_needed: float = recipe_units * float(smelt.tank_fuel)
-	if game.quarry_upgrades != null and game.quarry_upgrades.levels.get("furnace", 0) > 0:
-		num_batches = floori(float(iron_missing + int(iron.unfunded)) / int(batch.n))
-		singles = ceili(float(iron_missing + int(iron.unfunded) - num_batches * int(batch.n)) / int(smelt.n))
-		fuel_needed = num_batches * float(batch.tank_fuel) + singles * float(smelt.tank_fuel)
-		ore_need = num_batches * int(batch["in"][ORE]) + singles * int(smelt["in"][ORE]) + int(ore.unfunded)
+	var num_batches := floori(float(recipe_units) / 3.0) if game.workshop_levels.level("furnace") >= 2 else 0
+	var fuel_needed: float = recipe_units * game.workshop_levels.fuel(smelt)
 	var ground := 0
 	var hands := 0
 	var returning_hands := 0
@@ -120,20 +113,11 @@ static func snapshot(game, session = null) -> Dictionary:
 	var to_load := maxi(0, ore_need - int(ore.free) - int(ore.workshop) - cart)
 	var to_mine := maxi(0, to_load - dock - hands - ground)
 	var enough_fuel: bool = game.base.fuel >= fuel_needed
-	# Warehouse-fed smelting also has the existing task-dispatch threshold.
-	var staged_singles := mini(singles, floori(float(ore.workshop) / int(smelt["in"][ORE])))
-	var staged_batches := mini(num_batches, floori(float(int(ore.workshop) - staged_singles * int(smelt["in"][ORE])) / int(batch["in"][ORE])))
-	var warehouse_singles := singles - staged_singles
-	var warehouse_batches := num_batches - staged_batches
-	var dispatch_min := 0.0
-	if warehouse_singles + warehouse_batches > 0:
-		var dispatch_burn: float = warehouse_singles * float(smelt.tank_fuel) + warehouse_batches * float(batch.tank_fuel)
-		var last_burn: float = batch.tank_fuel if warehouse_batches > 0 else smelt.tank_fuel
-		dispatch_min = ProductionPlan.FURNACE_DISPATCH_FUEL + dispatch_burn - last_burn
-	var fuel_dispatch_ok: bool = game.base.fuel >= dispatch_min
+	var dispatch_min := fuel_needed
+	var fuel_dispatch_ok := enough_fuel
 	var furnace_ready: bool = is_instance_valid(game.processor) and game.has_facility(GameData.recipe_station(smelt))
 	var capacity_ok: bool = game.storage.transform_limit(kit) > 0 and (not recipe_units or game.storage.transform_limit(smelt) > 0)
-	var bench_ready: bool = game.has_facility(GameData.recipe_station(kit))
+	var bench_ready: bool = game.workshop_levels.locked_reason(KIT).is_empty()
 	var has_kit: int = game.storage.count_of(kit.out)
 	var equipped: bool = game.base.vehicle_loadout.armor == "plate"
 	var pending_kit: int = game.processor.pending_of(kit.out)
@@ -199,7 +183,7 @@ static func field_text(s: Dictionary) -> String:
 		lines.append("加工室に搬入済みの鉄鉱石 %d" % s.ore_workshop)
 	var gaps := PackedStringArray()
 	if s.hide_missing > 0: gaps.append("皮 %d 個不足" % s.hide_missing)
-	if not s.bench_ready: gaps.append("作業台未設置")
+	if not s.bench_ready: gaps.append("作業台Lv.2が必要")
 	if s.iron_missing > 0 and not s.furnace_ready: gaps.append("加工設備を確認")
 	if not s.capacity_ok: gaps.append("加工に必要な空き重量が不足")
 	if not s.fuel_ok: gaps.append("精錬燃料 %.0f 必要" % s.fuel_needed)

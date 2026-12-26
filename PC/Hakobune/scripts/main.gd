@@ -16,7 +16,11 @@ var first_region_a_pilot := false
 var route_notice: RouteNotice
 var mine_arrival_gate
 var town := TownEconomy.new()
-var quarry_upgrades # Independent facility levels in the isolated upgrade trial.
+var workshop_levels = preload("res://scripts/workshop_levels.gd").new(self)
+var work_orders = preload("res://scripts/craft/orders.gd").new(self)
+var quarry_upgrades:
+	get: return workshop_levels
+	set(value): workshop_levels = value
 var processing_handoff # Optional per-order receipt tracking in the workshop trial.
 var quarry_spear_craft # Optional one-tree order in the C workshop trial.
 var quarry_town_loop # Optional observer and route policy of the isolated economy scene.
@@ -421,6 +425,7 @@ func _update_hungry_flag() -> void:
 ## 回収の方針。獲物は常に拾う（★5相当）。方針にない物（敵の落とした肉・皮など）は★3で拾う。
 func gather_weight(item: int) -> float:
 	update_procurement()
+	if int(work_orders.demand.get(item,0)) > 0 and gather_policy.get(item,3)>0: return 30.0
 	if procurement_goals.has(item):
 		if procurement_available(item)+procurement_transit(item)>=int(procurement_goals[item]): return 0.0
 		return 30.0
@@ -781,28 +786,9 @@ func creel_status() -> String:
 	return ""
 
 func request_craft(id: String, n: int) -> int:
-	if id=="thorn_creel" and (n!=1 or creel_status()!=""): return 0
-	var e := CraftDB.entry_of(id, self)
-	if e.is_empty() or e["kind"] != "recipe" or n <= 0:
-		return 0
-	var ev: Dictionary = CraftDB.evaluate(e, self, 1)
-	if ev["state"] == "locked":
-		return 0
-	var give := mini(n, int(ev["max_qty"]))
-	if give <= 0:
-		return 0
-	if processing_handoff != null:
-		processing_handoff.enqueue(craft_queue, GameData.recipe_by_id(id), give)
-		return give
-	for q in craft_queue:
-		if q["id"] == id and bool(q.get("batch",false)) == (give > 1):
-			q["n"] += give
-			return give
-	craft_queue.append({"id": id, "n": give, "batch": give > 1})
-	return give
+	return work_orders.enqueue(id,n)
 
 
-## 待ちの制作を1つ取り消す（材料は作業場に残る）
 func cancel_craft(index: int) -> void:
 	if index >= 0 and index < craft_queue.size():
 		if processing_handoff != null: processing_handoff.cancel(craft_queue[index])
@@ -811,6 +797,8 @@ func cancel_craft(index: int) -> void:
 
 ## 同じ品目の未着手分だけ取消。加工中の1回/完成品/運搬中は保持する。
 func cancel_manual_craft(id: String) -> int:
+	for index in work_orders.hand_work.keys():
+		if work_orders.hand_work[index].id == id: work_orders.hand_work.erase(index)
 	var cancelled := 0
 	for q in production_orders.duplicate():
 		if q.id==id:
@@ -830,55 +818,20 @@ func cancel_manual_craft(id: String) -> int:
 			if processing_handoff != null: processing_handoff.cancel(q)
 			craft_queue.erase(q)
 	for r in processor.orders.duplicate():
-		if r.get("manual", false) and r["id"] == id:
+		if r.get("manual", false) and not r.has("component_for") and not r.has("build") and r["id"] == id:
 			processor.orders.erase(r)
 			if processing_handoff != null: processing_handoff.cancel(r)
 			for it in r["in"]:
-				if r.get("player_order",false) and not r.get("handoff_workshop",false): storage.store_owned(it,r["in"][it])
-				else: processor.stock.add(it, r["in"][it], Inventory.SOURCE_TRANSFER)
+				processor.stock.add(it, r["in"][it], Inventory.SOURCE_TRANSFER)
+				if r.get("player_order",false) and not r.get("handoff_workshop",false):
+					request_transfer(it,r["in"][it],"to_storage")
 			cancelled += 1
 	return cancelled
 
 
 ## 注文後の素材移送も追跡し、材料がそろう保管先へ通常運搬で合流する。
-func _reconcile_order_stock() -> void:
-	for q in production_orders.duplicate():
-		if q.get("paused", false) == true: continue
-		var r:=GameData.recipe_by_id(q.id)
-		if not has_facility(GameData.recipe_station(r)):continue
-		var complete:bool=r["in"].keys().all(func(it):return workshop_available(it)>=int(r["in"][it]))
-		if complete and storage.transform_limit(r)>0:
-			var waiting := {"id":q.id,"n":1,"batch":q.batch}
-			if processing_handoff != null: processing_handoff.copy_binding(q, waiting)
-			craft_queue.append(waiting)
-			claim_order(q.id, q.get("handoff_id", 0))
-			continue
-		# 移送中は到着を待つ。部分在庫は実運搬で合流し、瞬間移動させない。
-		if r["in"].keys().any(func(it):return workshop_incoming(it)>0):continue
-		for it in r["in"]:
-			var missing:=maxi(0,int(r["in"][it])-AutoCraftGuard.available(self,it))
-			if missing>0:request_transfer(it,mini(missing,workshop_available(it)),"to_storage")
-
-
-## 設置待ちの製作物が作業場にあるとき、通常の運搬で倉庫へ戻す（設置は倉庫の製作物だけを使う）。
-## 倉庫・運搬中・製作中の分で足りる依頼には何もしない。瞬間移動も再製作もしない。
-func _reconcile_build_stock() -> void:
-	var wanted := {}
-	for id in build_queue:
-		var item: int = FacilityDB.packed_item_of(id)
-		if item >= 0: wanted[item] = int(wanted.get(item, 0)) + 1
-	for item in wanted:
-		var coming: int = storage.count_of(item) + _queued_transfer(item, "to_storage") + processor.pending_of(item)
-		for w in workers:
-			if w.carrying == item: coming += w.carry_n
-		var missing: int = int(wanted[item]) - coming
-		if missing > 0: request_transfer(item, mini(missing, workshop_available(item)), "to_storage")
-
-
-## 作業場で材料がそろった手動注文を加工設備へ投入する。
 func _feed_crafts() -> void:
-	_reconcile_order_stock()
-	_reconcile_build_stock()
+	work_orders.refresh_demand()
 	update_procurement()
 	if quarry.recalling() or not ProductionPlan.refill(self,true).is_empty():
 		return
@@ -1326,6 +1279,7 @@ func build_blocked_reason(id: String) -> String:
 func request_build(id: String) -> bool:
 	if build_blocked_reason(id) != "":
 		return false
+	work_orders.track("build:"+id)
 	build_queue.append(id)
 	return true
 
@@ -1378,25 +1332,6 @@ func build_cost(id: String) -> Dictionary:
 	if item >= 0 and storage.count_of(item) > 0:
 		return {item: 1}
 	return d["cost"]
-
-
-func _next_build_recipe() -> Dictionary:
-	for id in build_queue:
-		var d: Dictionary = FacilityDB.def(id)
-		var item: int = FacilityDB.packed_item_of(id)
-		if item >= 0 and storage.count_of(item) > 0:
-			return FacilityDB.installation_recipe(id)
-		if not has_facility(d["requires"]): continue
-		if item >= 0 and packed_in_transit(item) > 0: continue
-		if d.has("pack_recipe"):
-			var r := GameData.recipe_by_id(d["pack_recipe"])
-			if storage.has_set(r["in"]):
-				var unit:=r.duplicate(true)
-				unit["build_request"]=true
-				return unit
-		elif storage.has_set(d["cost"]):
-			return FacilityDB.recipe_of(id)
-	return {}
 
 
 func facility_pack_reason(id: String, slot: int) -> String:
@@ -1678,27 +1613,8 @@ func _on_overflow(item: int, amount: int) -> void:
 func choose_recipe() -> Dictionary:
 	var refill := ProductionPlan.refill(self, true)
 	if not refill.is_empty(): return refill
-	var build := _next_build_recipe()
-	if not build.is_empty() and AutoCraftGuard.allows(self,build): return build
-	if processing_handoff != null:
-		for q in craft_queue:
-			if q.get("paused", false) == true: continue
-			if q.get("handoff_port", "") != "warehouse": continue
-			var recipe := GameData.recipe_by_id(q.id)
-			# 加工室の材料を倉庫側の受渡口へ運ぶ1回分。増量は craft_queue で確保済み。
-			if not processor.stock.has_set(recipe["in"]) or not has_facility(GameData.recipe_station(recipe)) or storage.transform_limit(recipe, 1) <= 0: continue
-			var unit := recipe.duplicate(true)
-			unit.merge({"manual":true, "player_order":true, "batch":q.batch, "handoff_workshop":true})
-			processing_handoff.copy_binding(q, unit)
-			return unit
-	for q in production_orders:
-		if q.get("paused", false) == true: continue
-		var r := GameData.recipe_by_id(q.id)
-		if ProductionPlan.ready(self,r):
-			var unit := r.duplicate(true)
-			unit.merge({"manual":true,"player_order":true,"batch":q.batch})
-			if processing_handoff != null: processing_handoff.copy_binding(q, unit)
-			return unit
+	var next: Dictionary = work_orders.next_work()
+	if not next.is_empty(): return next
 	return ProductionPlan.refill(self, false)
 
 var production_orders: Array = []
@@ -1706,34 +1622,13 @@ var refill_settings: Dictionary = ProductionPlan.defaults()
 var procurement_goals: Dictionary = {}
 
 func request_order(id: String, n: int) -> int:
-	if id=="thorn_creel":
-		if n!=1 or creel_status()!="": return 0
-		# A packed workbench can leave enough stock but a locked recipe.
-		if CraftDB.evaluate(CraftDB.entry_of(id,self),self,1,true).state!="ok": return 0
-	if GameData.recipe_by_id(id).is_empty() or n<=0 or n>999: return 0
-	if not CraftDB.recipe_lock(id, self).is_empty(): return 0
-	var e:=CraftDB.entry_of(id, self)
-	if int(CraftDB.evaluate(e,self,n).max_qty)>=n: return request_craft(id,n)
-	# 旧保存等で作業場に分散した未予約材料は、既存運搬で倉庫へ戻して合流する。
-	for it in e["in"]:
-		var missing:=maxi(0,int(e["in"][it])*n-AutoCraftGuard.available(self,it,null,true))
-		if missing>0:request_transfer(it,mini(missing,workshop_available(it)),"to_storage")
-	if processing_handoff != null:
-		var pending := 0
-		for q in production_orders:
-			if q.id == id: pending += int(q.n)
-		var accepted := mini(n, maxi(0, 999 - pending))
-		processing_handoff.enqueue(production_orders, GameData.recipe_by_id(id), accepted)
-		return accepted
-	for q in production_orders:
-		if q.id==id:
-			var accepted:=mini(n,999-int(q.n))
-			q.n+=accepted
-			return accepted
-	production_orders.append({"id":id,"n":n,"batch":n>1})
-	return n
+	return work_orders.enqueue(id,n)
+
 
 func restore_order(r: Dictionary) -> void:
+	if r.get("grouped_ore", false):
+		production_orders.push_front({"id":"smelt","n":3,"batch":true})
+		return
 	if processing_handoff != null and r.has("handoff_id"):
 		var unit := {"id":r.id, "n":1, "batch":r.get("batch",false)}
 		processing_handoff.copy_binding(r, unit)
@@ -1746,11 +1641,11 @@ func restore_order(r: Dictionary) -> void:
 			return
 	production_orders.append({"id":r.id,"n":1,"batch":r.get("batch",false)})
 
-func claim_order(id: String, handoff_id := 0, from_workshop := false) -> void:
+func claim_order(id: String, handoff_id := 0, from_workshop := false, count := 1, artisan := -1) -> void:
 	var queue := craft_queue if from_workshop else production_orders
 	for q in queue:
-		if q.id==id and q.get("handoff_id", 0) == handoff_id:
-			q.n-=1
+		if q.id==id and q.get("handoff_id", 0) == handoff_id and not q.get("paused",false) and (artisan < 0 or q.get("artisan",-1) == artisan):
+			q.n-=count
 			if q.n<=0: queue.erase(q)
 			return
 

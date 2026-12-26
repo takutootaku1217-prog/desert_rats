@@ -63,7 +63,7 @@ const ANCHORS := {
 const TYPES := {
 	"workshop": {"name": "加工室", "floors": "ul", "unique": true, "required": true, "min_base_level": 1,
 		"cost": {GameData.Item.WOOD: 3, GameData.Item.IRON: 2},
-		"desc": "加工設備とワークベンチを置く部屋。移すと中の物も一緒に動く。",
+		"desc": "作業台と精錬炉を使う部屋。移すと中の物も一緒に動く。",
 		"effects": [{"kind": "host_processor", "value": 1}]},
 	"bedroom": {"name": "寝室", "floors": "ul", "unique": true, "required": true, "min_base_level": 1,
 		"cost": {GameData.Item.HIDE: 3, GameData.Item.WOOD: 2},

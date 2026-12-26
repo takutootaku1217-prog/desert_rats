@@ -121,7 +121,7 @@ static func basket_issue(g, shipping:String) -> String:
 static func basket_hint(state_:String) -> String:
 	match state_:
 		"保留中": return "籠は保留中です。注文の一覧で「再開」を押そう"
-		"作業台なし": return "籠を編むには作業台が必要。「舟の設備」でワークベンチを置こう"
+		"作業台なし": return "籠を編むには作業台が必要。製作の「建設・強化」で作業台を頼もう"
 		"満載": return "籠を置く場所が足りません。街で荷物を売ろう"
 		"作業場": return "持ち物の「作業場」で棘よけ籠を選び、倉庫へ戻そう"
 		"運搬中": return "すでにある籠を運んでいます。森へ行く前に舟の倉庫へ"
@@ -272,7 +272,7 @@ static func status(g, id: String) -> String:
 	if waiting == 0:
 		for row in g.processor.orders:
 			if row.get("manual",false) and row.id == id:
-				if g.base.fuel < row.tank_fuel: return "給油を待っています"
+				if g.base.fuel < g.workshop_levels.fuel(row): return "給油を待っています"
 				if worker_names(g,Job.PROCESS) == "担当なし": return "作る仲間を決めよう"
 				return "材料が届きました。加工待ち"
 		return "材料を取りに行くところ"
@@ -280,7 +280,7 @@ static func status(g, id: String) -> String:
 		if q.id != id or q.get("paused",false): continue
 		if worker_names(g,Job.PROCESS) == "担当なし": return "作る仲間を決めよう"
 		if q.get("handoff_port") == "warehouse" and worker_names(g,Job.HAUL) == "担当なし": return "運ぶ仲間を決めよう"
-		if g.base.fuel < r.tank_fuel: return "給油を待っています"
+		if g.base.fuel < g.workshop_levels.fuel(r): return "給油を待っています"
 		return "作業場に材料あり"
 	for it in r["in"]:
 		var gap: int = r["in"][it] - g.procurement_available(it)

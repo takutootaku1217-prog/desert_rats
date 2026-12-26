@@ -52,7 +52,7 @@ static func capture(g) -> Dictionary:
 	d["vehicle_hunt"] = g.vehicle_hunt.snapshot()
 	d["journey"] = g.journey.snapshot()
 	d["town"] = g.town.snapshot()
-	d["production"] = {"orders":g.production_orders.duplicate(true),"refill":g.refill_settings.duplicate(true),"goals":g.procurement_goals.duplicate(true)}
+	d["production"] = {"workshop":g.work_orders.snapshot(),"orders":g.production_orders.duplicate(true),"refill":g.refill_settings.duplicate(true),"goals":g.procurement_goals.duplicate(true)}
 	d["operations"] = fields(g.operations,FieldOperations.FIELDS)
 	d["processor_extra"] = fields(g.processor.second,PROCESSOR)
 	d.processor_extra.orders = [] # 共有キューは主枠で一度だけ保存
@@ -148,8 +148,12 @@ static func recipe(r, allow_workshop_batch := false) -> bool:
 	canonical = canonical.duplicate(true)
 	if r.id == "build:workbench" and r["in"] == {GameData.Item.WOOD:3, GameData.Item.IRON:1}:
 		canonical["in"] = r["in"].duplicate()
-	if r.id in ["tool_hammer", "tool_axe"] and r.get("station", "") == "":
-		canonical.erase("station")
+	if r.id in GameData.HAND_RECIPES and r.get("station", "") == "workbench":
+		canonical["station"] = "workbench"
+	if r.get("upgrade","") != canonical.get("upgrade","") or r.get("to_level",0) != canonical.get("to_level",0): return false
+	if r.has("upgrade") and r.get("name") != canonical.get("name"): return false
+	if r.has("grouped_ore") and (r.id != "smelt_batch" or r.grouped_ore != true): return false
+	if r.has("component_for") and not r.component_for is String: return false
 	for k in ["in", "out", "n", "time", "field", "tank_fuel", "station"]:
 		if r.get(k, "" if k == "station" else null) != canonical.get(k, "" if k == "station" else null): return false
 	return true
@@ -242,8 +246,17 @@ static func validate(d, g) -> bool:
 	var workshop_trial: bool = g.get_meta("quarry_upgrade_trial", false)
 	if d.has("quarry_workshop") != workshop_trial: return false
 	if workshop_trial and (not d.quarry_workshop is Dictionary or not d.quarry_workshop.get("levels") is Dictionary): return false
-	var allow_workshop_batch: bool = workshop_trial and d.quarry_workshop.levels.get("furnace", 0) == 1
+	if not d.get("production",{}) is Dictionary: return false
+	var workshop = d.get("production",{}).get("workshop",{})
+	if not preload("res://scripts/craft/orders.gd").valid(workshop): return false
+	var grades: Dictionary = workshop.get("grades",{})
+	if workshop_trial:
+		if not grades.is_empty() and grades != d.quarry_workshop.levels: return false
+		grades = d.quarry_workshop.levels
+	var allow_workshop_batch: bool = grades.get("furnace", 0) in [1,2]
 	if not ProductionPlan.valid(d.get("production",{}), allow_workshop_batch): return false
+	for q in d.get("production",{}).get("orders",[]):
+		if q.get("artisan",-1) >= g.workers.size(): return false
 	# 旧v3保存には今回追加したprofile/土地利用/地点在庫の列がない。
 	# WorldTripとJourneyPlanには同じ正規化済み行を渡し、検証だけが生の旧行を
 	# 読んで落ちることを防ぐ。元payloadはここで書き換えない。
@@ -496,6 +509,7 @@ static func apply(g, d: Dictionary) -> bool:
 	g.town.restore(d.get("town",{}))
 	var plan:Dictionary=d.get("production",{})
 	g.production_orders=plan.get("orders",[]).duplicate(true)
+	g.work_orders.restore(plan.get("workshop",{}))
 	var main_row: Dictionary = main_data(d.main)
 	g.refill_settings=ProductionPlan.defaults() if d.has("production") else ProductionPlan.legacy_settings(main_row.recipe_priority)
 	g.refill_settings.merge(plan.get("refill",{}),true)
