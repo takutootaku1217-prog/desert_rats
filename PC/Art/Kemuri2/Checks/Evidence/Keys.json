@@ -1,0 +1,326 @@
+{
+  "utc": "2026-12-26T03:58:36+00:00",
+  "file": "Ink.blend",
+  "sha256": "5aa553b1a42f5883fe09889abe1f16660aaecfeb253fb3c0bdc1268aca6319ed",
+  "version": "4.3.2",
+  "evaluated": 600,
+  "meshes": 24,
+  "vertices": 26904,
+  "faces": 53712,
+  "cameras": {
+    "N": {
+      "elevation": 34.37212,
+      "ortho_scale": 381.27658,
+      "index_deg": 0,
+      "measured_deg": 0.0
+    },
+    "NE": {
+      "elevation": 34.37213,
+      "ortho_scale": 381.27658,
+      "index_deg": 45,
+      "measured_deg": 45.0
+    },
+    "E": {
+      "elevation": 34.37213,
+      "ortho_scale": 381.27658,
+      "index_deg": 90,
+      "measured_deg": 90.0
+    },
+    "SE": {
+      "elevation": 34.37211,
+      "ortho_scale": 381.27658,
+      "index_deg": 135,
+      "measured_deg": 135.0
+    },
+    "S": {
+      "elevation": 34.37211,
+      "ortho_scale": 381.27658,
+      "index_deg": 180,
+      "measured_deg": 180.0
+    },
+    "SW": {
+      "elevation": 34.37211,
+      "ortho_scale": 381.27658,
+      "index_deg": 225,
+      "measured_deg": 225.0
+    },
+    "W": {
+      "elevation": 34.37213,
+      "ortho_scale": 381.27658,
+      "index_deg": 270,
+      "measured_deg": 270.0
+    },
+    "NW": {
+      "elevation": 34.37213,
+      "ortho_scale": 381.27658,
+      "index_deg": 315,
+      "measured_deg": 315.0
+    }
+  },
+  "parts": [
+    {
+      "name": "Crown.A · 01",
+      "bank": 0,
+      "strand": 0,
+      "vertices": 2002,
+      "triangles": 4000,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 90.571228,
+      "max_key_error": 3.05e-05
+    },
+    {
+      "name": "Crown.A · 02",
+      "bank": 0,
+      "strand": 1,
+      "vertices": 946,
+      "triangles": 1888,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 125.816063,
+      "max_key_error": 3.05e-05
+    },
+    {
+      "name": "Crown.A · 03",
+      "bank": 0,
+      "strand": 2,
+      "vertices": 602,
+      "triangles": 1200,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 70.218185,
+      "max_key_error": 1.53e-05
+    },
+    {
+      "name": "Crown.A · 04",
+      "bank": 0,
+      "strand": 3,
+      "vertices": 518,
+      "triangles": 1032,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 142.594879,
+      "max_key_error": 3.05e-05
+    },
+    {
+      "name": "Crown.B · 01",
+      "bank": 1,
+      "strand": 0,
+      "vertices": 2002,
+      "triangles": 4000,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 62.524651,
+      "max_key_error": 1.53e-05
+    },
+    {
+      "name": "Crown.B · 02",
+      "bank": 1,
+      "strand": 1,
+      "vertices": 1342,
+      "triangles": 2680,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 127.802071,
+      "max_key_error": 3.05e-05
+    },
+    {
+      "name": "Crown.B · 03",
+      "bank": 1,
+      "strand": 2,
+      "vertices": 602,
+      "triangles": 1200,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 72.428413,
+      "max_key_error": 1.53e-05
+    },
+    {
+      "name": "Crown.B · 04",
+      "bank": 1,
+      "strand": 3,
+      "vertices": 518,
+      "triangles": 1032,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 50.365852,
+      "max_key_error": 1.53e-05
+    },
+    {
+      "name": "Mantle.A · 01",
+      "bank": 2,
+      "strand": 0,
+      "vertices": 2266,
+      "triangles": 4528,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 104.54184,
+      "max_key_error": 1.53e-05
+    },
+    {
+      "name": "Mantle.A · 02",
+      "bank": 2,
+      "strand": 1,
+      "vertices": 1342,
+      "triangles": 2680,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 69.523613,
+      "max_key_error": 1.53e-05
+    },
+    {
+      "name": "Mantle.A · 03",
+      "bank": 2,
+      "strand": 2,
+      "vertices": 602,
+      "triangles": 1200,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 162.199478,
+      "max_key_error": 3.05e-05
+    },
+    {
+      "name": "Mantle.A · 04",
+      "bank": 2,
+      "strand": 3,
+      "vertices": 518,
+      "triangles": 1032,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 72.974304,
+      "max_key_error": 1.53e-05
+    },
+    {
+      "name": "Mantle.B · 01",
+      "bank": 3,
+      "strand": 0,
+      "vertices": 2134,
+      "triangles": 4264,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 82.421059,
+      "max_key_error": 1.53e-05
+    },
+    {
+      "name": "Mantle.B · 02",
+      "bank": 3,
+      "strand": 1,
+      "vertices": 1474,
+      "triangles": 2944,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 110.524887,
+      "max_key_error": 1.53e-05
+    },
+    {
+      "name": "Mantle.B · 03",
+      "bank": 3,
+      "strand": 2,
+      "vertices": 602,
+      "triangles": 1200,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 64.278641,
+      "max_key_error": 1.53e-05
+    },
+    {
+      "name": "Mantle.B · 04",
+      "bank": 3,
+      "strand": 3,
+      "vertices": 518,
+      "triangles": 1032,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 146.573242,
+      "max_key_error": 1.53e-05
+    },
+    {
+      "name": "Trail.A · 01",
+      "bank": 4,
+      "strand": 0,
+      "vertices": 1870,
+      "triangles": 3736,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 73.694557,
+      "max_key_error": 1.53e-05
+    },
+    {
+      "name": "Trail.A · 02",
+      "bank": 4,
+      "strand": 1,
+      "vertices": 1210,
+      "triangles": 2416,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 75.508385,
+      "max_key_error": 1.53e-05
+    },
+    {
+      "name": "Trail.A · 03",
+      "bank": 4,
+      "strand": 2,
+      "vertices": 686,
+      "triangles": 1368,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 78.88089,
+      "max_key_error": 1.53e-05
+    },
+    {
+      "name": "Trail.A · 04",
+      "bank": 4,
+      "strand": 3,
+      "vertices": 518,
+      "triangles": 1032,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 77.341637,
+      "max_key_error": 1.53e-05
+    },
+    {
+      "name": "Trail.B · 01",
+      "bank": 5,
+      "strand": 0,
+      "vertices": 1870,
+      "triangles": 3736,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 76.977142,
+      "max_key_error": 1.53e-05
+    },
+    {
+      "name": "Trail.B · 02",
+      "bank": 5,
+      "strand": 1,
+      "vertices": 1474,
+      "triangles": 2944,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 75.952591,
+      "max_key_error": 1.53e-05
+    },
+    {
+      "name": "Trail.B · 03",
+      "bank": 5,
+      "strand": 2,
+      "vertices": 686,
+      "triangles": 1368,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 78.866074,
+      "max_key_error": 1.53e-05
+    },
+    {
+      "name": "Trail.B · 04",
+      "bank": 5,
+      "strand": 3,
+      "vertices": 602,
+      "triangles": 1200,
+      "boundary": 0,
+      "flipped_edge": 0,
+      "max_displacement": 77.469688,
+      "max_key_error": 1.53e-05
+    }
+  ]
+}

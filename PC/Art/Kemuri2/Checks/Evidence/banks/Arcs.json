@@ -1,0 +1,50 @@
+[
+  {
+    "site": "crown",
+    "bank": "A",
+    "px_rise": 31.5,
+    "px_extension": 9.0,
+    "samples": 106,
+    "median_clockwise_rad_s": 0.3142,
+    "share_positive": 0.9811
+  },
+  {
+    "site": "crown",
+    "bank": "B",
+    "px_rise": 24.0,
+    "px_extension": 17.0,
+    "samples": 99,
+    "median_clockwise_rad_s": 0.3536,
+    "share_positive": 0.9596
+  },
+  {
+    "site": "mantle",
+    "bank": "A",
+    "px_rise": 0.0,
+    "px_extension": 30.0,
+    "samples": 120,
+    "median_clockwise_rad_s": 0.4643,
+    "share_positive": 1.0
+  },
+  {
+    "site": "mantle",
+    "bank": "B",
+    "px_rise": 3.0,
+    "px_extension": 20.0,
+    "samples": 82,
+    "median_clockwise_rad_s": 0.4795,
+    "share_positive": 1.0
+  },
+  {
+    "site": "wake",
+    "bank": "A",
+    "px_rise": 4.0,
+    "px_extension": 34.0
+  },
+  {
+    "site": "wake",
+    "bank": "B",
+    "px_rise": 18.0,
+    "px_extension": 23.0
+  }
+]

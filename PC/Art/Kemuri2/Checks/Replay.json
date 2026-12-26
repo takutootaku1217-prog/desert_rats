@@ -1,0 +1,202 @@
+{
+  "captures": {
+    "w": {
+      "selected": {
+        "tab": "F",
+        "direction": "N",
+        "action": "move",
+        "field": 1.0
+      },
+      "sha256": "07051ba0532f6fc2b501517ac098ddd13edb02007c7375bd47d5b71c2076e757"
+    },
+    "w+d": {
+      "selected": {
+        "tab": "F",
+        "direction": "NE",
+        "action": "move",
+        "field": 1.0
+      },
+      "sha256": "fb882b3440a72e83fc70ad9e3a4110c9650042e4dd7cd5ea29f8755d9147d64f"
+    },
+    "d": {
+      "selected": {
+        "tab": "F",
+        "direction": "E",
+        "action": "move",
+        "field": 1.0
+      },
+      "sha256": "08fc2fc0c6a23bc4ce11a30868a992856e1d1a3bd523f9e8454c1695681ede73"
+    },
+    "s+d": {
+      "selected": {
+        "tab": "F",
+        "direction": "SE",
+        "action": "move",
+        "field": 1.0
+      },
+      "sha256": "64490ee055c16570bd43c8ae3ed5c51c838fbff84f3ba81f68795079dbe3ef22"
+    },
+    "s": {
+      "selected": {
+        "tab": "F",
+        "direction": "S",
+        "action": "move",
+        "field": 1.0
+      },
+      "sha256": "5b792992c1c070f8d7d1a117f96883dccf6b8a4846c8d7f1645d73bd005fd097"
+    },
+    "s+a": {
+      "selected": {
+        "tab": "F",
+        "direction": "SW",
+        "action": "move",
+        "field": 1.0
+      },
+      "sha256": "e89a6157073f302b95af36c1696fe92d92746b4912aacbd2f5c0b9841e132325"
+    },
+    "a": {
+      "selected": {
+        "tab": "F",
+        "direction": "W",
+        "action": "move",
+        "field": 1.0
+      },
+      "sha256": "6841ea7b8ff256e94e4a4f7b3590daab0a3e9e7c70945823cc53825b08b26959"
+    },
+    "w+a": {
+      "selected": {
+        "tab": "F",
+        "direction": "NW",
+        "action": "move",
+        "field": 1.0
+      },
+      "sha256": "2975baa52150794198b19d4a4fa21d0c52311085d4967174cf34461909c2dc80"
+    },
+    "Action1": {
+      "selected": {
+        "tab": "G",
+        "action": "idle"
+      },
+      "sha256": "27f7075d115f78ea61f3b87c154781b3fc4b05c2fa275e1c427c2b4575442c2f"
+    },
+    "Action2": {
+      "selected": {
+        "tab": "G",
+        "action": "move"
+      },
+      "sha256": "f0f9a91d368c236c68a0cd475f85fa14248b733a094feb27f69607630c6b9f13"
+    },
+    "Action3": {
+      "selected": {
+        "tab": "G",
+        "action": "brake"
+      },
+      "sha256": "031a80e1653374d7985fa318fa8e21b3914de326b317b4c90ef47a238c7413c2"
+    },
+    "Action4": {
+      "selected": {
+        "tab": "G",
+        "action": "attack"
+      },
+      "sha256": "3408043a9915f99c82ee77ed211fda873aba18986deba9c0c4db4ec2c6884d43"
+    },
+    "Action5": {
+      "selected": {
+        "tab": "G",
+        "action": "hit"
+      },
+      "sha256": "11f509c3bbff0ef6acdb240495e5126b4830710e29bb33bfdc3ce9f8494630ff"
+    },
+    "Action6": {
+      "selected": {
+        "tab": "G",
+        "action": "vanish"
+      },
+      "sha256": "b236e71b73bf86c1b4d72786d344ef7a01c8e7df2512d6694e99f4996237a326"
+    },
+    "Action7": {
+      "selected": {
+        "tab": "G",
+        "action": "form"
+      },
+      "sha256": "b1604a4c0148df8b2e46d9cf867f8e4d9ce174a945b0403388672be669c9e30c"
+    },
+    "Far": {
+      "selected": {
+        "tab": "F",
+        "field": 0.5
+      },
+      "sha256": "8a21d2f1c36fa987c4c9120dfaa16bb6b1d3712e547793914654d1cd9b80cc74"
+    },
+    "Field": {
+      "selected": {
+        "tab": "F",
+        "field": 1.0
+      },
+      "sha256": "6a7c2a844895434ad84d28d96f7eda7d788dd44f67c70015a6d9e6f848461962"
+    },
+    "Near": {
+      "selected": {
+        "tab": "F",
+        "field": 2.0
+      },
+      "sha256": "20206c88744552ca4197fb9f31270de39408437571e81b4bf242f1b4cb998f6c"
+    },
+    "Max": {
+      "selected": {
+        "tab": "F",
+        "field": 3.0
+      },
+      "sha256": "defd72a2b153c9e51ddb4a7114077ee283cb30ca1b34a8fc2475c6ab42f9229f"
+    }
+  },
+  "play": {
+    "stream": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "pix_fmt": "yuv420p",
+      "avg_frame_rate": "30/1",
+      "duration": "71.633333",
+      "nb_frames": "2149"
+    },
+    "sha256": "0adafd9227db1e6e2b3075ed8b2263bc3d7abe52ebae81a8d70b94769aaef890",
+    "sampling": "every third decoded presentation frame",
+    "sampled": 717,
+    "views": {
+      "V": 248,
+      "B": 69,
+      "L/O/U": 50,
+      "T": 22,
+      "G": 55,
+      "F": 173,
+      "M": 100
+    },
+    "first_pass": [
+      "idle",
+      "move",
+      "brake",
+      "attack",
+      "hit",
+      "vanish",
+      "form"
+    ],
+    "sites": [
+      "crown",
+      "mantle",
+      "wake"
+    ],
+    "field_zooms": [
+      1.0,
+      2.0,
+      3.0,
+      0.5
+    ],
+    "light_counts": [
+      1,
+      10,
+      30,
+      60
+    ]
+  }
+}

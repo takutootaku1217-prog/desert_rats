@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+31 FILM Banks 120 / 1200 @ 119
+31 FILM Banks 240 / 1200 @ 239
+31 FILM Banks 360 / 1200 @ 359
+31 FILM Banks 480 / 1200 @ 479
+31 FILM Banks 600 / 1200 @ 599
+31 FILM Banks 720 / 1200 @ 719
+31 FILM Banks 840 / 1200 @ 839
+31 FILM Banks 960 / 1200 @ 959
+31 FILM Banks 1080 / 1200 @ 1079
+31 FILM Banks 1200 / 1200 @ 1199
+31 END Banks frames 1200 emitted 1200 fps 30 atlas faults 0

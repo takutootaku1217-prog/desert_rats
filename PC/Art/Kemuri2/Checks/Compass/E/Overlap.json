@@ -1,0 +1,199 @@
+{
+  "reads": 720,
+  "rate_hz": 120,
+  "engine_errors": 0,
+  "channels": [
+    {
+      "site": "crown",
+      "support_A": {
+        "min": 0.0,
+        "median": 542.97255,
+        "max": 1062.37647
+      },
+      "support_B": {
+        "min": 0.0,
+        "median": 307.65294,
+        "max": 1024.13333
+      },
+      "support_sum": {
+        "min": 666.81961,
+        "median": 920.93333,
+        "max": 1103.6549
+      },
+      "phase_delta": {
+        "min": 0.45299,
+        "median": 0.48006,
+        "max": 0.49914
+      },
+      "handover_frames": [
+        164,
+        397,
+        643
+      ],
+      "bad_handover": [],
+      "windows": [
+        {
+          "first": 85,
+          "end": 217,
+          "seconds": 1.1,
+          "full": true,
+          "spatial_overlap_peak": 90.718
+        },
+        {
+          "first": 332,
+          "end": 448,
+          "seconds": 0.96667,
+          "full": true,
+          "spatial_overlap_peak": 20.035
+        },
+        {
+          "first": 552,
+          "end": 691,
+          "seconds": 1.15833,
+          "full": true,
+          "spatial_overlap_peak": 106.486
+        }
+      ],
+      "intervals_missing": [],
+      "contact_frames": 387,
+      "edge_pixels": 0,
+      "max_weighted_step_pct": 4.7375,
+      "worst_frame": 403,
+      "core_complete": {
+        "min": 4947.62353,
+        "median": 5812.23922,
+        "max": 6630.92549
+      },
+      "max_heart_delta_pct": 1.070021
+    },
+    {
+      "site": "mantle",
+      "support_A": {
+        "min": 0.0,
+        "median": 1469.0098,
+        "max": 2803.69412
+      },
+      "support_B": {
+        "min": 0.0,
+        "median": 669.57451,
+        "max": 2092.21176
+      },
+      "support_sum": {
+        "min": 1246.39608,
+        "median": 2112.37451,
+        "max": 2803.69412
+      },
+      "phase_delta": {
+        "min": 0.45286,
+        "median": 0.46254,
+        "max": 0.49032
+      },
+      "handover_frames": [
+        162,
+        460
+      ],
+      "bad_handover": [],
+      "windows": [
+        {
+          "first": 82,
+          "end": 254,
+          "seconds": 1.43333,
+          "full": true,
+          "spatial_overlap_peak": 322.31
+        },
+        {
+          "first": 403,
+          "end": 525,
+          "seconds": 1.01667,
+          "full": true,
+          "spatial_overlap_peak": 432.02
+        },
+        {
+          "first": 656,
+          "end": 720,
+          "seconds": 0.53333,
+          "full": false,
+          "spatial_overlap_peak": 450.745
+        }
+      ],
+      "intervals_missing": [],
+      "contact_frames": 358,
+      "edge_pixels": 0,
+      "max_weighted_step_pct": 2.1485,
+      "worst_frame": 434
+    },
+    {
+      "site": "wake",
+      "support_A": {
+        "min": 0.0,
+        "median": 586.23137,
+        "max": 1147.16863
+      },
+      "support_B": {
+        "min": 0.0,
+        "median": 770.15294,
+        "max": 1463.8902
+      },
+      "support_sum": {
+        "min": 876.28627,
+        "median": 1193.65882,
+        "max": 1468.3098
+      },
+      "phase_delta": {
+        "min": 0.45286,
+        "median": 0.46359,
+        "max": 0.49371
+      },
+      "handover_frames": [
+        167,
+        336,
+        521,
+        710
+      ],
+      "bad_handover": [],
+      "windows": [
+        {
+          "first": 0,
+          "end": 17,
+          "seconds": 0.14167,
+          "full": false,
+          "spatial_overlap_peak": 6.588
+        },
+        {
+          "first": 102,
+          "end": 228,
+          "seconds": 1.05,
+          "full": true,
+          "spatial_overlap_peak": 392.267
+        },
+        {
+          "first": 304,
+          "end": 379,
+          "seconds": 0.625,
+          "full": true,
+          "spatial_overlap_peak": 112.631
+        },
+        {
+          "first": 469,
+          "end": 579,
+          "seconds": 0.91667,
+          "full": true,
+          "spatial_overlap_peak": 127.173
+        },
+        {
+          "first": 669,
+          "end": 720,
+          "seconds": 0.425,
+          "full": false,
+          "spatial_overlap_peak": 113.31
+        }
+      ],
+      "intervals_missing": [],
+      "contact_frames": 379,
+      "edge_pixels": 0,
+      "max_weighted_step_pct": 3.8059,
+      "worst_frame": 712
+    }
+  ],
+  "warnings": []
+}

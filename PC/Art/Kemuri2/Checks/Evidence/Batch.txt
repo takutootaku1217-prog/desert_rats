@@ -1,0 +1,54 @@
+identity 2026-12-26T04:38:22Z
+31 CONTROL FINAL 265 / 265, failures 0
+ui 2026-12-26T04:38:33Z
+31 AUDIT 488 / 189 / { "pages": 37, "clock": 41, "layers": 84, "controls": 199, "field": 88, "load": 37, "lifetime": 2 } / failures 0
+rooms 2026-12-26T04:38:53Z
+31 UI 7 | (1280, 720) code 0
+field 2026-12-26T04:39:00Z
+31 CHECK FIELD 0
+crowd 2026-12-26T04:39:10Z
+31 BATCH move / 2 / 0 false draws 278  47.2335 ms
+idle 2026-12-26T04:39:28Z
+31 MEASURE { "frames": 360, "methods": [0, 3], "particles": false, "readbacks": 360, "assertions": 11880, "faults": 0, "errors": [], "time": "2026-12-26T04:39:42", "atlases": 24, "volume_pages": 8, "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)", "engine": "4.7.2-stable (official)" }
+idle 16 rows 0 fail []
+39efde5 avg {'area_avg_px': 4960.254, 'top_range_px': 9.5, 'width_range_px': 13.375, 'xor_1f_pct': 1.84, 'xor_15f_pct': 17.68}
+min-cover, worst, edges 0.9176 3.362 0
+C2 avg {'area_avg_px': 5816.24, 'top_range_px': 24.75, 'width_range_px': 34.25, 'xor_1f_pct': 2.701, 'xor_15f_pct': 21.802}
+min-cover, worst, edges 0.8327 6.915 0
+tiny 2026-12-26T04:39:49Z
+31 MEASURE { "frames": 360, "methods": [0, 3], "particles": false, "readbacks": 360, "assertions": 11880, "faults": 0, "errors": [], "time": "2026-12-26T04:39:58", "atlases": 24, "volume_pages": 8, "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)", "engine": "4.7.2-stable (official)" }
+tiny 16 rows 0 fail []
+39efde5 avg {'area_avg_px': 1240.117, 'top_range_px': 4.625, 'width_range_px': 6.375, 'xor_1f_pct': 1.825, 'xor_15f_pct': 17.644}
+min-cover, worst, edges 0.9206 3.729 0
+C2 avg {'area_avg_px': 1453.168, 'top_range_px': 11.75, 'width_range_px': 16.875, 'xor_1f_pct': 2.631, 'xor_15f_pct': 21.556}
+min-cover, worst, edges 0.8376 6.736 0
+actions 2026-12-26T04:40:05Z
+31 MEASURE { "frames": 145, "methods": [0, 3], "particles": false, "readbacks": 290, "assertions": 4882, "faults": 0, "errors": [], "time": "2026-12-26T04:40:14", "atlases": 184, "volume_pages": 8, "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)", "engine": "4.7.2-stable (official)" }
+actions 16 rows 0 fail []
+39efde5 avg {'area_avg_px': 4013.861, 'top_range_px': 53.125, 'width_range_px': 93.75, 'xor_1f_pct': 14.54, 'xor_15f_pct': 46.428}
+C2 avg {'area_avg_px': 5081.925, 'top_range_px': 85.5, 'width_range_px': 122.625, 'xor_1f_pct': 14.98, 'xor_15f_pct': 49.906}
+turns 2026-12-26T04:40:18Z
+31 TRACE COMPLETE { "trace": "turns", "start_heading": 5, "frames": 493, "assertions": 4932, "failures": 0, "details": [], "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)", "version": "4.7.2-stable (official)" }
+banks 2026-12-26T04:40:34Z
+31 TRACE COMPLETE { "trace": "banks", "start_heading": 5, "frames": 720, "assertions": 15122, "failures": 0, "details": [], "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)", "version": "4.7.2-stable (official)" }
+{'site': 'crown', 'bank': 'A', 'px_rise': 31.5, 'px_extension': 9.0, 'samples': 106, 'median_clockwise_rad_s': 0.3142, 'share_positive': 0.9811}
+{'site': 'crown', 'bank': 'B', 'px_rise': 24.0, 'px_extension': 17.0, 'samples': 99, 'median_clockwise_rad_s': 0.3536, 'share_positive': 0.9596}
+{'site': 'mantle', 'bank': 'A', 'px_rise': 0.0, 'px_extension': 30.0, 'samples': 120, 'median_clockwise_rad_s': 0.4643, 'share_positive': 1.0}
+{'site': 'mantle', 'bank': 'B', 'px_rise': 3.0, 'px_extension': 20.0, 'samples': 82, 'median_clockwise_rad_s': 0.4795, 'share_positive': 1.0}
+{'site': 'wake', 'bank': 'A', 'px_rise': 4.0, 'px_extension': 34.0}
+{'site': 'wake', 'bank': 'B', 'px_rise': 18.0, 'px_extension': 23.0}
+effects_ab 2026-12-26T04:41:05Z
+31 MEASURE { "frames": 360, "methods": [1, 2], "particles": true, "readbacks": 720, "assertions": 12240, "faults": 0, "errors": [], "time": "2026-12-26T04:41:19", "atlases": 24, "volume_pages": 8, "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)", "engine": "4.7.2-stable (official)" }
+effects_ab 16 rows 0 fail []
+A avg {'area_avg_px': 5130.745, 'top_range_px': 23.0, 'width_range_px': 26.0, 'xor_1f_pct': 3.454, 'xor_15f_pct': 19.35}
+min-cover, worst, edges 0.9018 9.466 0
+B avg {'area_avg_px': 5520.503, 'top_range_px': 8.5, 'width_range_px': 17.75, 'xor_1f_pct': 1.403, 'xor_15f_pct': 13.603}
+min-cover, worst, edges 0.8616 4.015 0
+effects_old 2026-12-26T04:41:31Z
+31 MEASURE { "frames": 360, "methods": [0, 3], "particles": true, "readbacks": 720, "assertions": 12240, "faults": 0, "errors": [], "time": "2026-12-26T04:41:48", "atlases": 24, "volume_pages": 8, "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)", "engine": "4.7.2-stable (official)" }
+effects_old 16 rows 0 fail []
+39efde5 avg {'area_avg_px': 4983.171, 'top_range_px': 9.75, 'width_range_px': 17.75, 'xor_1f_pct': 2.15, 'xor_15f_pct': 17.876}
+min-cover, worst, edges 0.9166 4.331 0
+C2 avg {'area_avg_px': 5843.834, 'top_range_px': 24.125, 'width_range_px': 33.375, 'xor_1f_pct': 2.899, 'xor_15f_pct': 21.772}
+min-cover, worst, edges 0.8338 6.942 0
+All requested checks returned success 2026-12-26T04:41:59Z

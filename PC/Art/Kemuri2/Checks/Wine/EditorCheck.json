@@ -1,0 +1,17 @@
+{
+  "assertions": 488,
+  "counts": {
+    "clock": 41,
+    "controls": 199,
+    "field": 88,
+    "layers": 84,
+    "lifetime": 2,
+    "load": 37,
+    "pages": 37
+  },
+  "date_utc": "2026-12-26T04:35:58",
+  "engine": "4.7.2-stable (official)",
+  "errors": [],
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "samples": 189
+}

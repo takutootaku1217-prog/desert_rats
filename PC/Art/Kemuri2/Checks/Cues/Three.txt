@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+31 FILM Three 120 / 590 @ 119
+31 FILM Three 240 / 590 @ 239
+31 FILM Three 360 / 590 @ 359
+31 FILM Three 480 / 590 @ 479
+31 END Three frames 590 emitted 590 fps 30 atlas faults 0

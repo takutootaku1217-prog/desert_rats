@@ -1,0 +1,5 @@
+31 VERIFIED 8 24 600 26904 53712
+Blender 4.3.2
+Read blend: "Studio/Ink.blend"
+
+Blender quit

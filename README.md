@@ -28,6 +28,16 @@
 
 ## 図鑑31　ケムリウロの観察室
 
+### 第2段階　煙の流れと形を見比べる
+
+[**試作用 ZIP**](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Art/Kemuri2/Godot-31.zip)　・　[新旧の比較](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Art/Kemuri2/Media/Match.mp4)　・　[F5 の操作録画](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Art/Kemuri2/Media/Play.mp4)　・　[8方向の原寸画像](PC/Art/Kemuri2/Media/Eight.png)　・　[実測結果](PC/Art/Kemuri2/Checks/)　・　[動画と制作元](PC/Art/Kemuri2/)
+
+頭は上へ巻き、胴では二つの渦が交代し、尾は外に伸びます。ZIP をすべて展開して、Godot 4.7.2 で `Kemuriuro-31/Lab/project.godot` を開き **F5**。**P** で7動作、**G** で8方向、**F → C** で野外比較、**M → I** で軽量表示を試せます。PC 版本編と独立して動きます。
+
+[![ケムリウロの流動観察室。左が旧 C、右が改良 C](PC/Art/Kemuri2/Media/Match.jpg)](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Art/Kemuri2/Media/Match.mp4)
+
+### 第1段階　旧版の観察室
+
 [**3方式の同時再生**](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Art/Kemuri/Media/Compare.mp4)　・　[**8方向の動き**](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Art/Kemuri/Media/Directions.mp4)　・　[図解と実測](PC/Art/Kemuri/Review.pdf)　・　[制作手順と立体モデル](PC/Art/Kemuri/Studio/)
 
 [![紫の煙の奥で目が光る、ケムリウロの拡大と等倍](PC/Art/Kemuri/Media/Cover.jpg)](PC/Art/Kemuri/)

@@ -1,0 +1,3 @@
+2026-12-26T03:58:51Z
+Godot 4.7.2 editor, X11 XTest key F5
+     0x600003 "Current.tscn - ハコ舟 ｜ ケムリウロ　流動観察室 - Godot Engine": ("Godot_Editor" "Godot")  1152x648+106+188  +106+188

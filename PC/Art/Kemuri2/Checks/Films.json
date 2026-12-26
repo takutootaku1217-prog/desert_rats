@@ -1,0 +1,145 @@
+{
+  "films": {
+    "Match": {
+      "sha256": "48efe5c5d055d494341988f69b8b3519668c860340f9810c1997f6e8c65b4d5d",
+      "bytes": 4630983,
+      "decoded": 719,
+      "unique_decoded_stage": 716,
+      "stream": {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "color_space": "bt709",
+        "avg_frame_rate": "30/1",
+        "duration": "23.966667"
+      }
+    },
+    "Three": {
+      "sha256": "6b95a74229f96c2f6e086c184f0b5269813b1fc05eaf8def8a5a40391fa95c57",
+      "bytes": 4051394,
+      "decoded": 590,
+      "unique_decoded_stage": 587,
+      "stream": {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "color_space": "bt709",
+        "avg_frame_rate": "30/1",
+        "duration": "19.666667"
+      }
+    },
+    "Rose": {
+      "sha256": "25cb79e1f4669c45c4b3d950c723139af032251388cf2c95b4f69d5c94f98a9a",
+      "bytes": 6905983,
+      "decoded": 764,
+      "unique_decoded_stage": 761,
+      "stream": {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "color_space": "bt709",
+        "avg_frame_rate": "30/1",
+        "duration": "25.466667"
+      }
+    },
+    "Banks": {
+      "sha256": "6e7fa8869a4d56b9f5b1bf3e01b95ab433873f9dfd51320b5bc5c2cad4adfc9f",
+      "bytes": 3325007,
+      "decoded": 1200,
+      "unique_decoded_stage": 1200,
+      "stream": {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "color_space": "bt709",
+        "avg_frame_rate": "30/1",
+        "duration": "40.000000"
+      }
+    },
+    "Pieces": {
+      "sha256": "b42099e880c13a0c8e66dc5975eccb8b2183158e7ebdb2c3f7182a9ca73e9e99",
+      "bytes": 994099,
+      "decoded": 330,
+      "unique_decoded_stage": 330,
+      "stream": {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "color_space": "bt709",
+        "avg_frame_rate": "30/1",
+        "duration": "11.000000"
+      }
+    },
+    "Twin": {
+      "sha256": "ad231876b13254aa095b7873f319c20936968119c7ea19ea501cab3a80a41974",
+      "bytes": 5558337,
+      "decoded": 540,
+      "unique_decoded_stage": 540,
+      "stream": {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "color_space": "bt709",
+        "avg_frame_rate": "30/1",
+        "duration": "18.000000"
+      }
+    },
+    "Field": {
+      "sha256": "d24085f3cdc7af6f2a03f8b9830ec9cb4316c4087886f57b889d68ff844ddad9",
+      "bytes": 7073666,
+      "decoded": 900,
+      "unique_decoded_stage": 900,
+      "stream": {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "pix_fmt": "yuv420p",
+        "color_space": "bt709",
+        "avg_frame_rate": "30/1",
+        "duration": "30.000000"
+      }
+    }
+  },
+  "frames": 5043,
+  "action_frames_in_phase": 464,
+  "smoke_A_to_B_in_Banks": [
+    {
+      "site": "crown",
+      "seconds": 3.5333,
+      "from_sec": 0.0,
+      "both_gates_above_1_percent": 289,
+      "frames": 330,
+      "min_dominant_gate": 0.751372
+    },
+    {
+      "site": "mantle",
+      "seconds": 15.9333,
+      "from_sec": 11.0,
+      "both_gates_above_1_percent": 372,
+      "frames": 420,
+      "min_dominant_gate": 0.684496
+    },
+    {
+      "site": "wake",
+      "seconds": 28.1,
+      "from_sec": 25.0,
+      "both_gates_above_1_percent": 236,
+      "frames": 270,
+      "min_dominant_gate": 0.741498
+    },
+    {
+      "site": "crown",
+      "seconds": 37.0667,
+      "from_sec": 34.0,
+      "both_gates_above_1_percent": 160,
+      "frames": 180,
+      "min_dominant_gate": 0.754189
+    }
+  ]
+}

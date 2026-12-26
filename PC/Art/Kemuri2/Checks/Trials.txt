@@ -1,0 +1,18 @@
+2026-12-26T04:01:58Z D1 --methods Floor,OldC,OldDirect,A,B,C,Light
+31 BENCH END errors=0 -> ./D1
+2026-12-26T04:08:31Z D1 done
+2026-12-26T04:08:31Z D2 --methods Light,C,B,A,OldDirect,OldC,Floor --scales 0.5,1 --counts 60,30,10,1 --action move,idle
+31 BENCH END errors=0 -> ./D2
+2026-12-26T04:15:10Z D2 done
+2026-12-26T04:15:10Z D3 --methods B,Light,OldDirect,Floor,C,OldC,A --counts 10,60,1,30
+31 BENCH END errors=0 -> ./D3
+2026-12-26T04:22:17Z D3 done
+2026-12-26T04:22:17Z Rooms1 --rooms
+31 BENCH END errors=0 -> ./Rooms1
+2026-12-26T04:25:15Z Rooms1 done
+2026-12-26T04:25:15Z Rooms2 --rooms --reverse
+31 BENCH END errors=0 -> ./Rooms2
+2026-12-26T04:28:11Z Rooms2 done
+2026-12-26T04:28:11Z Rooms3 --rooms
+31 BENCH END errors=0 -> ./Rooms3
+2026-12-26T04:31:13Z Rooms3 done

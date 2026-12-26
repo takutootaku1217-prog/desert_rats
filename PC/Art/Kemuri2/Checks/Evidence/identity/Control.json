@@ -1,0 +1,11 @@
+{
+  "bit_exact": 265,
+  "comparisons": 265,
+  "device": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "engine": "4.7.2-stable (official)",
+  "errors": [],
+  "poses": 1280,
+  "readbacks": 530,
+  "unique_images": 262,
+  "utc": "2026-12-26T04:38:33"
+}
