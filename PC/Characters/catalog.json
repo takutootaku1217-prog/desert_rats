@@ -26,7 +26,7 @@
       "name": "煙の生物",
       "tag": "MIST",
       "theme": "plum",
-      "hint": "流動観察室の改良C。旧版も同じ画面で見比べられます。"
+      "hint": "ケムリウロは新旧の煙、カミクモは3種類の雲頂を比べられます。"
     },
     {
       "id": "archive",
@@ -621,6 +621,106 @@
           "Art/Kemuri2/"
         ]
       ]
+    },
+    {
+      "id": "kamikumo",
+      "name": "カミクモ",
+      "number": "19",
+      "group": "smoke",
+      "role": "煙の体に雷を宿す雲の獣",
+      "motion": "背を巡る煙と落雷",
+      "description": "左肩から立ち上がる紫の煙が、頭を越えて背中へ流れます。雲の切れ間から金の目がのぞき、その奥で稲妻が走ります。",
+      "keywords": [
+        "かみくも",
+        "カミ雲",
+        "kamikumo",
+        "雷雲",
+        "紫煙",
+        "煙",
+        "雲頂",
+        "落雷",
+        "気体",
+        "ひと筋",
+        "二重の波",
+        "薄い枝分かれ",
+        "C1",
+        "C2",
+        "C3",
+        "図鑑19 カミクモ",
+        "19 カミクモ"
+      ],
+      "face": 4,
+      "edition": "煙の身体・C案",
+      "hint": "配置の初期値は C1 ひと筋。C2・C3 も同じ19番です。独立した表示用シーンで、本編の出現設定や戦闘処理は含みません。",
+      "keys": "配置用 ZIP → F5",
+      "test": "展開先の project.godot を開き、クリックで配置。矢印で移動、G で8方向、1〜3 で雲頂、スペースで落雷。",
+      "video": [
+        "雲頂の比較",
+        "Characters/Media/Kamikumo.mp4"
+      ],
+      "source": [
+        "煙の立体原本",
+        "Characters/Source/Kamikumo/Kamikumo-C.blend"
+      ],
+      "sprite": [
+        "Godot 配置用 ZIP",
+        "Characters/Source/Kamikumo/Place-19.zip"
+      ],
+      "more": [
+        [
+          "配置と7動作",
+          "Characters/Media/Place-19.mp4"
+        ],
+        [
+          "配置方法と動作",
+          "Characters/Source/Kamikumo/"
+        ],
+        [
+          "3案の8方向と煙12種",
+          "Characters/Source/Kamikumo/Smoke-19.zip"
+        ],
+        [
+          "煙の再生成",
+          "Characters/Source/Kamikumo/Rebake-19.zip"
+        ]
+      ],
+      "placement": {
+        "engine": "Godot",
+        "tested_version": "4.7.2",
+        "archive": "Characters/Source/Kamikumo/Place-19.zip",
+        "project": "Kamikumo19/project.godot",
+        "copy_folder": "Kamikumo19/kamikumo/",
+        "scene": "res://kamikumo/Kamikumo.tscn",
+        "root": "Node2D",
+        "pivot": "ground_center",
+        "directions": [
+          "N",
+          "NE",
+          "E",
+          "SE",
+          "S",
+          "SW",
+          "W",
+          "NW"
+        ],
+        "default_direction": 4,
+        "default_crown": 1,
+        "crowns": {
+          "1": "ひと筋",
+          "2": "二重の波",
+          "3": "薄い枝分かれ"
+        },
+        "motions": [
+          "idle",
+          "move",
+          "stop",
+          "strike",
+          "hit",
+          "disappear",
+          "reappear"
+        ],
+        "gameplay": false
+      }
     },
     {
       "id": "neck",

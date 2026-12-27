@@ -2,7 +2,7 @@
 
 [**スマホで読む PDF**](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Book.pdf)　・　[**向きを変えて見る PC 用図鑑**](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Viewer.zip)　・　[制作元の一覧](Source/)　・　[追加の手順](Add.md)
 
-**10体** の絵から、8方向の姿・動き・ゲーム素材・制作元を探せます。下には以前の試作 **3体** と [本編の仲間・生物](Cast.md) もあります。
+**11体** の絵から、8方向の姿・動き・ゲーム素材・制作元を探せます。下には以前の試作 **3体** と [本編の仲間・生物](Cast.md) もあります。
 
 狼は「青髪オオカミ」「アオカゼオオカミ」でも同じ [23番](Profiles/aogami.md) です。ケムリウロは [31番の改良C](Profiles/kemuri.md) を先に掲載し、旧版も残しています。
 
@@ -15,6 +15,7 @@
 | [![エコボット　植物に水やり](Cards/eco.jpg)](Profiles/eco.md)<br>[エコボット](Profiles/eco.md)　[▶ 動画](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Media/Friends.mp4) | [![図鑑01　ザグラ　角で探風、低く飛び込む](Cards/zagra.jpg)](Profiles/zagra.md)<br>[ザグラ](Profiles/zagra.md)　[▶ 動画](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Media/Dunes.mp4) |
 | [![図鑑02　ハネリ　耳を向けて跳躍](Cards/haneri.jpg)](Profiles/haneri.md)<br>[ハネリ](Profiles/haneri.md)　[▶ 動画](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Media/Dunes.mp4) | [![図鑑11　トゲラ　岩の背と棘で防御](Cards/togera.jpg)](Profiles/togera.md)<br>[トゲラ](Profiles/togera.md)　[▶ 動画](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Media/Dunes.mp4) |
 | [![図鑑23　アオガミオオカミ　鼻先で風の匂いを追う](Cards/aogami.jpg)](Profiles/aogami.md)<br>[アオガミオオカミ](Profiles/aogami.md)　[▶ 動画](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Art/Sand/Example/Media/Aogami-360.mp4) | [![図鑑31　ケムリウロ　二つの煙が交代する](Cards/kemuri.jpg)](Profiles/kemuri.md)<br>[ケムリウロ](Profiles/kemuri.md)　[▶ 動画](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Art/Kemuri2/Media/Match.mp4) |
+| [![図鑑19　カミクモ　背を巡る煙と落雷](Cards/kamikumo.jpg)](Profiles/kamikumo.md)<br>[カミクモ](Profiles/kamikumo.md)　[▶ 動画](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Media/Kamikumo.mp4) | 　 |
 
 ## 以前の試作
 
@@ -58,6 +59,7 @@
 ### 煙の生物
 
 - [**図鑑31　ケムリウロ**](Profiles/kemuri.md)　二つの煙が交代する　[動画](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Art/Kemuri2/Media/Match.mp4) ・ [渦の立体原本](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Art/Kemuri2/Studio/Ink.blend)
+- [**図鑑19　カミクモ**](Profiles/kamikumo.md)　背を巡る煙と落雷　[動画](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Media/Kamikumo.mp4) ・ [煙の立体原本](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Source/Kamikumo/Kamikumo-C.blend)
 
 ---
 

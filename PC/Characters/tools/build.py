@@ -56,6 +56,20 @@ def validate():
         die_if(not isinstance(r['keywords'],list) or any(not isinstance(s,str) for s in r['keywords']),'Invalid keywords '+id)
         die_if(type(r['face'])!=int or r['face'] not in range(8),'Invalid direction '+id)
         if r.get('project'):check_path(r['project'])
+        if 'placement' in r:
+            placement=r['placement']
+            die_if(placement['archive']!=r['sprite'][1],'Wrong placement ZIP for '+id)
+            prefix=placement['copy_folder']
+            scene=placement['scene']
+            die_if(not scene.startswith('res://') or '..' in scene,'Invalid scene path for '+id)
+            project=PurePosixPath(placement['project'])
+            entry=str(project.parent/scene[6:])
+            die_if(not entry.startswith(prefix),'Scene outside placement folder')
+            with zipfile.ZipFile(PC/check_path(placement['archive'])) as kit:
+                die_if(str(project) not in kit.namelist() or entry not in kit.namelist(),'Incomplete placement ZIP')
+                local=json.loads(kit.read(str(project.parent/'catalog.json')))
+                for key in ('id','name','number','placement'):
+                    die_if(local[key]!=r[key],f'Different {key} in placement ZIP for {id}')
         for label,path in [r['video'],r['source'],r['sprite'],*r['more']]:
             die_if(not label or ']' in label or '|' in label,label)
             check_path(path)
@@ -138,6 +152,13 @@ def compose():
                '**'+r['keys']+'**　'+r['test'],'']
         if r.get('project'):
             entry += ['[起動する project.godot](../../'+r['project']+')　・　'+('[PC版の開き方](../../../README.md)' if r['project']=='Hakobune/project.godot' else '[流動観察室の開き方](../../Art/Kemuri2/)'),'']
+        if r.get('placement'):
+            p=r['placement']
+            kit=mdlink(*r['sprite'])
+            folder=PurePosixPath(p['copy_folder']).name
+            entry+=['## フィールドに置く','',
+                    f"固定IDは `{id}`。{kit} を展開し、`{folder}` フォルダーを配置先の `project.godot` と同じ階層へコピーします。", '',
+                    f"Godot で `{p['scene']}` を2Dシーンへドラッグすると、指定位置が足元になります。", '']
         if r['more']:entry+=['## 関連資料','']+['- '+mdlink(a,b) for a,b in r['more']]+['']
         entry+=['[図鑑用8方向シート](../Atlas/'+id+'.webp) は閲覧用です。ゲーム内の縮尺・影・基準位置には上の素材を使います。','',nav,'']
         pages['Profiles/'+id+'.md']='\n'.join(entry)

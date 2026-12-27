@@ -39,6 +39,13 @@ body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .token h3{font:700 24px/1.5 var(--serif);letter-spacing:.015em;margin:4px 0 11px;white-space:nowrap}
 .token .caption{font:500 16px var(--read);color:#614b33;padding-top:7px;border-top:1px solid #ceae73;min-width:175px}
 .token .wedge{position:absolute;right:15px;top:15px;font-size:16px;line-height:1;color:var(--water)}
+.dense{row-gap:11px}
+.dense .token{height:141px}
+.dense .thumb .sprite{width:128px}
+.dense .thumb .wheel{top:-36px}
+.place{border:1.5px solid #b49268;border-radius:7px;display:flex;flex-direction:column;justify-content:center;gap:7px;padding-left:34px;color:#ebd7b2;font:500 16px var(--read)}
+.place b{color:#ffdb94;font:700 24px var(--serif)}
+.token[data-key="kamikumo"] .thumb:before{display:none}
 .archive .boards{grid-template-columns:1fr;row-gap:20px}
 .archive .token{padding-left:20px;gap:41px;width:814px;height:224px}
 .archive .thumb{width:224px}

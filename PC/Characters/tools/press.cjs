@@ -45,7 +45,14 @@ async function build(){
         return s
       }
       const parts=(a,size)=>Array.from({length:Math.ceil(a.length/size)},(_,i)=>a.slice(i*size,i*size+size))
-      const catalogues=[...parts(front,10).map((items,i)=>({items,index:i,id:i?'index'+i:'index',history:false})),
+      // Keep up to two new arrivals on the preceding index instead of leaving
+      // one or two cards alone on the next page.
+      const entries=parts(front,10)
+      if(entries.length>1 && entries.at(-1).length<=2){
+        const tail=entries.pop()
+        entries.at(-1).push(...tail)
+      }
+      const catalogues=[...entries.map((items,i)=>({items,index:i,id:i?'index'+i:'index',history:false})),
                         ...parts(old,3).map((items,i)=>({items,index:i,id:i?'history'+i:'history',history:true}))]
       for(const {items,index,id,history} of catalogues){
         const name=history?'以前の試作':'キャラクター図鑑'
@@ -63,6 +70,16 @@ async function build(){
           text.append(el('div','tag',title(r)),el('h3','',r.name),el('div','caption',r.motion))
           a.append(thumb,text,el('div','wedge','↗'))
           cards.append(a)
+        }
+        if(items.length>10)cards.classList.add('dense')
+        const last=items.at(-1)
+        if(!history && items.length%2 && last?.placement){
+          const pack=last.placement
+          const quick=arrow('',last.sprite[1],'place')
+          quick.append(el('span','',pack.engine+' '+pack.tested_version+'　／　配置用 ZIP'),
+                       el('b','',last.name+'を配置する　↗'),
+                       el('span','',pack.directions.length+'方向　・　'+pack.motions.length+'動作'))
+          cards.append(quick)
         }
         s.append(intro,cards)
         if(history){
@@ -136,11 +153,13 @@ async function build(){
     async function save(element,name){
       await element.screenshot({type:'jpeg',quality:91,animations:'disabled',path:file(name+'.jpg'),timeout:15000})
     }
+    await save(page.locator('.sheet').first(),'Cover')
+    // The individual GitHub cards keep the original full-size artwork.
+    await page.locator('.boards.dense').evaluateAll(rows=>rows.forEach(row=>row.classList.remove('dense')))
     for(const [selector,dir] of [['.sheet:not(.archive) .token','Cards/'],['.printplate','Plates/']]){
       for(const card of await page.locator(selector).all())await save(card,dir+await card.getAttribute('data-key'))
     }
     if(await page.locator('.archive').count())await save(page.locator('.archive .boards').first(),'Cards/archive')
-    await save(page.locator('.sheet').first(),'Cover')
     console.log(book.links.length+' pages, '+book.links.reduce((n,v)=>n+v.links.length,0)+' links')
     if(book.warnings.length)process.exitCode=2
   }finally{await browser.close()}

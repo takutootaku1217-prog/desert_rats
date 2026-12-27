@@ -57,7 +57,7 @@ async function check(){
   }
   await key('ArrowDown');assert.equal((await get())[0],ids[0])
   await key('ArrowUp');assert.equal((await get())[0],ids.at(-1))
-  for(const [term,name] of [['けむりうろ','kemuri'],['３１番','kemuri'],['アオカゼオオカミ','aogami'],['青髪オオカミ','aogami'],['とげら','togera'],['ピコリ','pico'],['図鑑01','zagra']]){
+  for(const [term,name] of [['図鑑19','kamikumo'],['１９番','kamikumo'],['かみくも','kamikumo'],['カミクモ','kamikumo'],['Kamikumo','kamikumo'],['けむりうろ','kemuri'],['３１番','kemuri'],['アオカゼオオカミ','aogami'],['青髪オオカミ','aogami'],['とげら','togera'],['ピコリ','pico'],['図鑑01','zagra']]){
    if(!ids.includes(name))continue
    await page.fill('#query',term)
    assert((await matches()).includes(name),term)
