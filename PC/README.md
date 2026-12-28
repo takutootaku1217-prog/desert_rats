@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | 本編 | 線マップと走行、舟内、4地域のクォータービュー。現地の採掘対象は鉱脈と露頭で描画。アイテム欄のアイコンは維持 | [航路](Hakobune/ui/voyage/chart.gd) ・ [地表の資源](Hakobune/scenes/roam/natural.gd) |
 | 自由探索・戦闘演習 | 遠征班の指揮、優先攻撃、回復、右ドラッグ配置。入口の 6 で防御 A / B を比較試遊。採用方式は未決定 | [戦闘指揮](Hakobune/scenes/roam/tactics.gd) ・ [演習](Hakobune/scenes/roam/practice.gd) |
-| 水輪市ミナモ | 木や果実を描き込んだ B を初期表示に採用。水車工房、交易商店、宿屋、整備車庫、果樹温室を歩行と地図から利用 | [街](Hakobune/minamo) ・ [樹木](Hakobune/minamo/canopy) |
+| 水輪市ミナモ | 本編の港にある「ミナモを歩く」から直接往復。木や果実を描き込んだ B を初期表示に採用。水車工房、交易商店、宿屋、整備車庫、果樹温室を歩行と地図から利用 | [街](Hakobune/minamo) ・ [樹木](Hakobune/minamo/canopy) |
 | 港の仲間帳 | 黄色目の原画と立体版、ピコル、パンチ、キャリーボット、エコボット。港とミナモで高精細素材を共有 | [登場キャラ](Hakobune/minamo_cast) ・ [仲間帳](Hakobune/minamo_cast/book) |
 | 砂原の三種 | ザグラ、ハネリ、トゲラ。立体感が残るセル塗り B 版。8方向、移動、固有動作、全周と背景比較 | [観察室](Hakobune/dunes) ・ [B 版](Hakobune/dunes/Styles/B) |
 | アオガミオオカミ | 図鑑23番。三種と同じセル塗り B 版。8方向の待機・歩行・匂いを追う動き、全周と等倍比較 | [観察室](Hakobune/dunes/aogami) ・ [制作元と動作表](Art/Sand/Example/) |
@@ -30,10 +30,11 @@
 - ブランチは `hakobune-pc`。単独のプロジェクトは `PC/Hakobune` です。親の `.gdignore` は、従来のプロジェクトにPC版のファイルが二重に取り込まれるのを防ぎます。
 - [Windows 用の起動ファイル](Play-Windows.cmd)は、手元の Godot 4.7.2 でこのプロジェクトを開きます。ドラッグで渡された実行ファイル、同じフォルダーの公式実行ファイル、環境変数 `GODOT_4_7_2`、PATH の順に確認します。通信やインストールは行いません。
 - 別途書き出した EXE 版を使うときは ZIP を新しいフォルダーに展開し、`Hakobune.exe` と `Hakobune.pck` を同じ場所に置きます。署名なしの Windows x64 試遊版です。
-- Windows の保存先は `%APPDATA%\hakobune-pc-github-v1\`。本編は `save.json` など、ミナモは `v1\` 以下です。旧版の実セーブを読み込んだり、コピーしたりしません。PC採用版の Godot 実行と EXE 実行は同じ保存先を使うため、片方を閉じてからもう片方を開いてください。
+- Git のプロジェクトを直接起動したときの既定の保存先は `%APPDATA%\hakobune-pc-github-v1\` です。本編の旅は `quarry-winch-trial-v1.json`、ミナモは `v1\` 以下です。既存の旅がある場合は同じ保存先を使うため、試遊には分離した保存先を使ってください。
+- 2026-12-28 の統合試遊版は保存先を分けています。Windows x64 版は `%APPDATA%\hakobune-pc-integrated-20261228\`、配布ソースは同梱の `override.cfg` で `%APPDATA%\hakobune-pc-integrated-source-20261228\` を使います。既存セーブを移しません。
 - [旅の入口](Hakobune/cabin/deck.gd)は各画面を初回に読み込み、F1 で操作と進行を中断します。F1 をもう一度押すと直前の画面に戻ります。別の行き先も選べます。中断中の状態はアプリ終了で消えます。
 - 本編と街は通貨・在庫・進行を別々に管理します。砂原の三種とアオガミオオカミは観察用です。装備・育成・戦闘・地域の経済に新しいルールを足していません。
-- 以前配布した `Hakobune.exe` の入口は1～4です。5 を含む全体は、このブランチの `PC/Hakobune/project.godot` から開きます。別配布の `Aogami.exe` は狼の観察室だけが開きます。
+- 統合試遊版の入口は 1～6 です。以前の入口が 1～4 の EXE や観察用の `Aogami.exe` は別配布です。
 
 ## 2026-12-22 の検証・作業記録
 
@@ -139,3 +140,23 @@ godot --headless --path PC/Hakobune --script "$PWD/PC/checks/verify_art.gd"
 godot --headless --path PC/Hakobune --script "$PWD/PC/checks/field_combat.gd"
 godot --path PC/Hakobune --fixed-fps 20 --audio-driver Dummy --script "$PWD/PC/checks/field_tactics_input.gd"
 ```
+
+## 2026-12-28　港からの往復と第1・第2段階の統合
+
+作業先は `/workspace/desert_rats` の `hakobune-pc`。GitHub の基準は `4c10bb74f70c084e0a94fec7a892f4eb6b73fef2`、製作・設備強化・自動精錬は既存の `6475df7` を使用。前回の配布ソースとパッチを照合し、該当した40ファイルの変更を `fc52d4a6711c9cfa93e3ef89d4d11a39b07f0a28` に記録。港との接続と追加検査までの実装は `2221c9dd1edc3dfec54eec5a128bf858d0c9ed20` です。以降のこの記録の更新はゲームの内容を変えません。
+
+- 「1 本編」→ はじまりの街 →「ミナモを歩く」。水輪市の通りで「本編に戻る」を選ぶと、元の旅が再開します。店内・地図は先に Esc で閉じます。既存の画面と一時停止を使い、会計や所持品、セーブは従来どおり分離しました。
+- 港 →「4つの採集地へ」→ C →「自由探索　谷の奥へ」。3人で分担して採取・護衛・戦闘と回復を行えます。「舟へ入庫」で荷を移し、「舟へ戻る」で駅へ。設備クラフトの強化と予約に採取した材料を利用できます。4人での比較は「6 戦闘演習」です。
+- 変更箇所は `PC/Hakobune` の `cabin/`、`scenes/roam/`、`scenes/valley/`、`ui/`、`minamo/town.gd`、`minamo/ui/city.gd`、検査コード `PC/checks/` と本書です。全45件は `git diff --name-status 4c10bb7 2221c9d -- PC` で確認できます。原画・図鑑・採用済み素材のツリーは基準と同一。図鑑の個体や制作中の別案は新しく遠征班に加えていません。
+- 2026-12-28 に Notion の開発入口、回収・戦闘・救助、マスと線の採用案、旧案と未決、最新差分、検証台帳、第1循環と旧統合設計を参照。自動行動と個別指示を併用し、線の運搬とマスの個人バッグを区別します。防御 A / B の採否と数値調整は試遊後に判断します。地域経済の新ルールや追加スキルは今回の範囲外です。
+
+**検証**　基準からパッチを適用した別の検査用コピーで、Godot 4.7.2 の機能検査302件と素材検査9,910件が通過。機能検査には旧版で生成したテスト用セーブの読み込みを含みます。実セーブは使っていません。追加した検査は次の2本です。新しい検査用のユーザーデータ領域でインポートしてから実行します。
+
+```sh
+godot --headless --path PC/Hakobune --fixed-fps 30 --script "$PWD/PC/checks/field_workshop.gd"
+godot --path PC/Hakobune --fixed-fps 30 --audio-driver Dummy --script "$PWD/PC/checks/port_roundtrip.gd"
+```
+
+Windows x64 版を Linux の Wine で通常起動し、港の仲間帳、ミナモ往復、谷の指揮・採取・入庫、設備強化・自動精錬・鉄製ピッケル製作、帰港、保存・終了・再開と再遠征を確認しました。演習で同じニコが受けた初撃は防御なし9.0、手動成功2.7、自動成功2.7です。音声は Wine の仮想環境で出力できず、Windows 実機の動作や PC 独自の変更は未確認です。
+
+この記録を作成した時点で GitHub への push は別途確認待ちです。`main` は変更していません。手元の統合試遊用 EXE・ソース・パッチ・動画・検証記録・PC 側の照合ツールの配布先はクラウドの `/workspace/out3/`、検査用の作業データは `/workspace/integrate/` です。これらは Git の対象外です。
