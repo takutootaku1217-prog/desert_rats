@@ -4,6 +4,7 @@ extends RefCounted
 const I := GameData.Item
 const View := preload("../valley/view.gd")
 const CELL := 256
+const NO_SPACE := "バッグがいっぱいです"
 const MINES := ["granite", "moss", "vein", "rich", "crystal", "core"]
 const TREES := ["oak", "fir", "maple"]
 const LOOSE := {I.MEAT:"meat", I.CARAPACE:"shell", I.HORN_CHIP:"horn", I.WOOD:"wood", I.STONE:"stone",
@@ -209,7 +210,7 @@ func reason(k: int, i: int) -> String:
 	if n.art=="bower" and not f.creel: return "棘よけ籠が必要です"
 	if f.pick(i) < n.tier:
 		return "澄晶刃が必要です" if n.tier==3 else "鉄製ピッケルが必要です"
-	if not f.crew[i].bag.fits(n.item,n.amount): return "バッグがいっぱいです"
+	if f.crew[i].bag.space_for(n.item)==0: return NO_SPACE
 	return ""
 
 func hit(k: int, i: int) -> bool:
@@ -230,14 +231,33 @@ func hit(k: int, i: int) -> bool:
 	n.hit_at = f.clock
 	if "cues" in f:f.cues.strike(n.pos,n.art)
 	if n.hp>0: return false
-	# Commit only at contact. Capacity was checked above, synchronously.
+	# Fill the last slot exactly. A partial ground bundle keeps its identity.
+	# For a freshly felled tree/rock, store the remainder as normal loose
+	# loot on the same tile. Do not reduce the yield after regrowth.
+	var bag = f.crew[i].bag
+	var taken := mini(n.amount,bag.space_for(n.item))
+	if taken<n.amount:
+		if n.loose:
+			n.amount-=taken
+			n.seen_amount=n.amount
+			n.hp=n.maximum
+			bag.stock.add(n.item,taken)
+			return true
+		var remainder:=_add(n.pos,LOOSE[n.item],n.amount-taken,0)
+		remainder.known=true
+		remainder.seen_amount=remainder.amount
+		found+=1
+		var job:Dictionary=f.jobs.state[i].job
+		if job.get("type")=="work" and job.k==k:
+			job.k=all.find(remainder)
+			job.erase("stand")
 	n.empty = true
 	n.seen_empty = true
 	n.seen_amount = 0
 	if not n.loose: timers[k] = ceili(f.elapsed)+TYPES[n.art][5]
-	f.crew[i].bag.stock.add(n.item,n.amount)
+	bag.stock.add(n.item,taken)
 	if n.get("keystone",false):f.scenery.free_cut()
-	print("ROAM harvest ",i," #",k," ",n.art," +",n.amount," at ",snappedf(f.clock,.01))
+	print("ROAM harvest ",i," #",k," ",n.art," +",taken," at ",snappedf(f.clock,.01))
 	return true
 
 func drop(p: Vector2, item: int, amount: int) -> Dictionary:

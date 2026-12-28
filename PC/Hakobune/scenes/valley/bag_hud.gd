@@ -85,9 +85,13 @@ func _bag_chip(i: int) -> void:
 	_text(p+Vector2(39,24),"%d/%d" % [slots.size(),bag.capacity()],16,GOLD if bag.full() else CREAM)
 	if slots.is_empty():
 		_text(p+Vector2(80,23),"バッグ",14,BAG_MUTED)
+	elif bag.full():
+		_text(p+Vector2(84,23),"満杯",15,GOLD)
+	elif slots.size()==bag.capacity():
+		_text(p+Vector2(73,23),"同種のみ",14,MINT)
 	else:
-		for n in mini(3,slots.size()):
-			draw_texture_rect(ItemDB.tex(slots[n][0]),Rect2(p+Vector2(70+20*n,6),Vector2(24,24)),false)
+		draw_texture_rect(ItemDB.tex(slots[0][0]),Rect2(p+Vector2(70,6),Vector2(24,24)),false)
+		_text(p+Vector2(95,23),str(bag.count(slots[0][0]))+("+" if bag.total()>bag.count(slots[0][0]) else ""),14,MINT)
 	if focused:
 		draw_rect(Rect2(p+Vector2(136,7),Vector2(23,22)),GOLD)
 		_text(p+Vector2(142,24),"B",15,INK)

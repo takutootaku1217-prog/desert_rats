@@ -251,6 +251,10 @@ func order(p: Vector2) -> void:
 	if s and s == j.target:
 		return
 	var dest := j.dock if View.ship_rect(BASE).has_point(p) else p
+	walk_order(j,dest,s)
+
+
+func walk_order(j:Job,dest:Vector2,s:Spot=null) -> void:
 	var next := path_for(s,j) if s else _travel(j, dest)
 	if next.is_empty():
 		notice("そこには足場がありません")

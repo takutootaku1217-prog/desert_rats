@@ -18,8 +18,193 @@ const TIDE_GOALS := [
 var f
 var deep_only:=false
 var selected_row:=-1
-var mask := BOTH
+var mask := 2
 var custom := false
+# Local orders never contribute stock to a delivery goal. References to
+# spots are rechecked after combat, regrowth and every other actor's pickup.
+const RADIUS := 240.0
+var duties := [{},{}]
+var picking := ""
+var camera_drag := false
+
+func select(bits:int,shift:bool) -> void:
+	picking=""
+	mask=mask^bits if shift else bits
+	custom=true
+	if not shift and mask in [1,2]:f.select_crew(0 if mask==1 else 1)
+
+func hit(p:Vector2)->int:
+	for i in 2:
+		if Rect2(who(i).actor-Vector2(16,42),Vector2(32,48)).has_point(p):return i
+	return -1
+
+func command(kind:String)->void:
+	picking=""
+	if kind=="全員":
+		mask=0
+		for i in 2:
+			if f.health(who(i))>FieldOperations.RETREAT_HP:mask|=1<<i
+		custom=true
+		return
+	if not mask:
+		f.notice("先に仲間を選ぼう")
+		return
+	if kind in ["追従","範囲採取"]:
+		picking=kind
+		f.notice("追従先の仲間をクリック" if kind=="追従" else "範囲の中心にする資源をクリック")
+		return
+	for i in 2:
+		if mask & (1<<i):_local(i,kind,who(i).actor)
+
+func _local(i:int,kind:String,center:Vector2,spot=null)->void:
+	var j:=who(i)
+	if j.held or f.busy(j) or leaving(j) or f.health(j)<=FieldOperations.RETREAT_HP or f.relay.owns(j):
+		f.notice(j.label+"は運搬・戦闘・退避を優先中")
+		return
+	if i==0:f.direct.reset()
+	f._before_order(j)
+	j.idle()
+	policy[i]=WORK
+	duties[i]={"kind":kind,"center":center,"first":spot,"item":spot.item if spot else -1}
+	check_at=0
+
+func choose(p:Vector2)->void:
+	if picking=="追従":
+		var leader:=hit(p)
+		if leader<0 or not (mask & (1<<(1-leader))) or duties[leader].get("kind")=="追従" or leaving(who(leader)) or f.health(who(leader))<=FieldOperations.RETREAT_HP:
+			f.notice("追従先を確認してください")
+			return
+		_local(1-leader,picking,who(leader).actor)
+	else:
+		var s=f.at(p)
+		if not s or s.art in ["bedrock","rich"] or f.relay.orders.has(s):
+			f.notice("通常の採取対象を選んでください")
+			return
+		for i in 2:
+			if mask & (1<<i):_local(i,picking,s.pos,s)
+	picking=""
+
+func _local_tick(i:int)->void:
+	var d:Dictionary=duties[i]
+	var j:=who(i)
+	if d.is_empty() or j.held or leaving(j) or f.busy(j) or f.relay.owns(j) or f.packs[i].unloading or (i==0 and f.direct.manual):return
+	if d.kind=="追従":
+		var leader:=who(1-i)
+		if leaving(leader) or f.health(leader)<=FieldOperations.RETREAT_HP:
+			duties[i]={}
+			j.idle()
+			return
+		var gap:=j.actor.distance_to(leader.actor)
+		if gap>=32. and gap<=60.:
+			if j.task==Map.Task.GO:j.idle()
+			return
+		if j.task==Map.Task.IDLE or d.center.distance_to(leader.actor)>26.:
+			d.center=leader.actor
+			var back:=leader.actor.direction_to(j.actor) if gap>1. else Vector2.RIGHT
+			for turn in [0.,PI/2.,-PI/2.,PI]:
+				var dest:=leader.actor+back.rotated(turn)*48.
+				if not f.paths.open(dest):continue
+				var path:PackedVector2Array=f._travel(j,dest)
+				if not path.is_empty():
+					j.walk(Map.Task.GO,path)
+					return
+			if gap>60.:
+				var route:PackedVector2Array=f._travel(j,leader.actor)
+				if not route.is_empty():j.walk(Map.Task.GO,route)
+		return
+	if j.task!=Map.Task.IDLE or f.clock<d.get("retry",0.):return
+	if d.kind=="位置維持":
+		if j.actor.distance_to(d.center)>15.:
+			var path:PackedVector2Array=f._travel(j,d.center)
+			if not path.is_empty():j.walk(Map.Task.GO,path)
+		return
+	var nearest:=INF
+	var target:Map.Spot
+	var space_needed:=false
+	for s in f.resources:
+		if s.art in ["bedrock","rich"] or f.relay.orders.has(s) or f.missing(j,s):continue
+		if s.item==Map.ORE and f.relay.site>=0 and s.pos.x>520:continue
+		if s==who(1-i).target or s==f.packs[1-i].waiting or s==pending[1-i]:continue
+		if d.item>=0 and s.item!=d.item:continue
+		if d.center.distance_to(s.pos)>RADIUS:continue
+		var distance:float=0 if s==d.first else j.actor.distance_to(s.pos)
+		if distance>=nearest or f.path_for(s,j).is_empty():continue
+		if not f.packs[i].fits(s.item,1):
+			space_needed=true
+			continue
+		target=s
+		nearest=distance
+	if target:
+		d.first=null
+		f._collect_at(j,target)
+	elif space_needed:
+		if not f._go_unload(j):d.retry=f.clock+2.
+	elif d.kind!="自由行動":
+		duties[i]={}
+		f.notice(j.label+"　範囲の採取を終了")
+
+# The short outings have a separate two-person pathfinder and scripted
+# encounters. Reuse their hold duty, including its relay and rescue checks.
+func place_line(a:Vector2,b:Vector2,commit:=false)->Array:
+	if f.returning or mask!=BOTH or a==b:return []
+	var axis:=a.direction_to(b)
+	var half:=maxf(25.,a.distance_to(b)*.5)
+	var ends:=[(a+b)*.5-axis*half,(a+b)*.5+axis*half]
+	if who(0).actor.dot(axis)>who(1).actor.dot(axis):ends.reverse()
+	var slots:=[]
+	for i in 2:
+		var j:=who(i)
+		var dest:=Vector2.INF
+		if not j.held and not f.busy(j) and not leaving(j) and f.health(j)>FieldOperations.RETREAT_HP and not f.relay.owns(j):
+			for n in 17:
+				var p:Vector2=ends[i]
+				if n>0:p+=axis.rotated((n-1)*PI/4.)*(28. if n<=8 else 52.)
+				if not f.paths.open(p) or (i==1 and p.distance_to(slots[0].p)<47.):continue
+				if f._travel(j,p).is_empty():continue
+				dest=p
+				break
+		slots.append({"p":dest,"ideal":ends[i]})
+	if commit:
+		if not slots[0].p.is_finite() or not slots[1].p.is_finite():
+			f.notice("２人が配置できる場所を選んでください")
+		else:
+			for i in 2:_local(i,"位置維持",slots[i].p)
+	return slots
+
+func issue(p:Vector2)->void:
+	var saved=f.controlled
+	var spot=f.at(p)
+	var enemy:bool=(not f.defeated and p.distance_to(f.encounter.pos-Vector2(0,9))<25) or (f.goat and f.goat.picked(p))
+	if enemy:
+		if mask&1:
+			if duties[0].get("kind") in ["追従","位置維持"]:duties[0]={}
+			f.order(p)
+		else:f.notice("この相手への攻撃にはネズ吉を選択")
+		return
+	var placed:=false
+	for i in 2:
+		if not (mask & (1<<i)):continue
+		var j:=who(i)
+		if j.held or leaving(j) or f.busy(j) or f.health(j)<=FieldOperations.RETREAT_HP:continue
+		f.controlled=j
+		if spot:
+			if f.missing(j,spot) and mask==BOTH and not f.missing(who(1-i),spot):continue
+			f.order(p)
+			break
+		if Map.View.ship_rect(Map.BASE).has_point(p):
+			f.order(p)
+			continue
+		var dest:=p
+		if placed or (mask!=BOTH and p.distance_to(who(1-i).actor)<30):
+			for offset in [Vector2(48,0),Vector2(-48,0),Vector2(0,48),Vector2(0,-48)]:
+				if not f.at(p+offset) and not f._travel(j,p+offset).is_empty():
+					dest=p+offset
+					break
+			if dest==p:continue
+		f.walk_order(j,dest)
+		placed=true
+	f.controlled=saved
+
 var policy := [WORK,WORK]
 var paused := [false,false]
 var blocked := ["",""]
@@ -56,11 +241,12 @@ func on_shift(j:Map.Job) -> bool:
 	return not leaving(j) and (not goal.has(Map.ORE) or (not paused[index(j)] and (enrolled & (1<<index(j)))!=0))
 
 func scope() -> String:
+	if not mask:return "未選択"
 	if mask==BOTH: return "選択 2" if custom else "全員"
 	return who(0 if mask==1 else 1).label
 
 func cycle() -> void:
-	if custom or mask!=BOTH:
+	if mask!=BOTH:
 		mask=BOTH
 		custom=false
 	else:
@@ -95,6 +281,7 @@ func act(mode:int) -> void:
 		if mode==LEAVE:
 			evacuate(j)
 			continue
+		duties[i]={}
 		blocked[i]=""
 		policy[i]=mode
 		paused[i]=false
@@ -297,7 +484,9 @@ func _start_goal(n:int,load_now:Dictionary,scope_mask:int) -> void:
 	goal=load_now.duplicate()
 	enrolled=scope_mask
 	for i in 2:
-		if enrolled & (1<<i): paused[i]=false
+		if enrolled & (1<<i):
+			paused[i]=false
+			duties[i]={}
 	base=f.delivered.duplicate()
 	trips=0
 	start=f.clock
@@ -306,9 +495,9 @@ func _start_goal(n:int,load_now:Dictionary,scope_mask:int) -> void:
 	message=""
 	print("TEAM start ",goal," mask=",enrolled," t=",start)
 
-func stowed(j:Map.Job,spot:Map.Spot)->void:
+func stowed(j:Map.Job,spot:Map.Spot,taken:int)->void:
 	if hollow_order and not goal.is_empty() and spot.art in ["bower","heartfruit"]:
-		hollow_cargo[index(j)]+=spot.amount
+		hollow_cargo[index(j)]+=taken
 
 func arrived(j:Map.Job,n:int,food_delivered:int=0) -> void:
 	if goal.is_empty() or n<=0: return
@@ -420,6 +609,7 @@ func tick() -> void:
 			head_home(j)
 	if f.clock<check_at: return
 	check_at=f.clock+0.17
+	for i in 2:_local_tick(i)
 	var c=f.encounter
 	if policy[0]==RESPOND and not f.busy(c.job) and not f.defeated and not f.joined and eligible(c.job) and not c.job.held and not f.direct.manual:
 		if c.phase==Tame.Phase.WILD and c.route.is_empty() and (c.pos.distance_to(c.hunter)<184 or (c.pos.distance_to(f.actor)<155 and c.hunter.distance_to(f.actor)<270)):
@@ -445,7 +635,7 @@ func tick() -> void:
 	if (goal.size()==1 and goal.has(Map.ORE) or goal.has(Map.GEM)) and f.iron_pick(who(0)): priority=[0,1]
 	for i in priority:
 		var j:=who(i)
-		if not (enrolled & (1<<i)) or not eligible(j): continue
+		if not duties[i].is_empty() or not (enrolled & (1<<i)) or not eligible(j): continue
 		available=true
 		if j.task!=Map.Task.IDLE or j.held or f.busy(j) or f.relay.owns(j) or j==f.relay.runner: continue
 		if f.direct.manual and i==0: continue

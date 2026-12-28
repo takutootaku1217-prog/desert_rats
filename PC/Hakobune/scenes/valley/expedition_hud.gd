@@ -19,6 +19,8 @@ const OPTIONS := [Rect2(396,303,236,90),Rect2(648,303,236,90)]
 const BUG := Rect2(350,182,416,64)
 const CANCEL := Rect2(541,411,198,46)
 
+const FIELD_BAR:=Rect2(368,558,544,40)
+const COMMANDS:=["全員","自由行動","追従","位置維持","範囲採取"]
 const KEYS := Rect2(22,606,356,40)
 
 const DECK := Rect2(974,146,280,46)
@@ -54,6 +56,7 @@ func _warning_button() -> Rect2:
 	return Rect2(clampf(foot.x-72,20,1110),minf(foot.y+44,560),144,36)
 
 func over_ui(p: Vector2) -> bool:
+	if FIELD_BAR.has_point(p):return true
 	if hard_available() and HARD_TIP.has_point(p):return true
 	if game.tidal and Rect2(974,246,280,34).has_point(p):return true
 	if preview_index>=0 or EXPLAIN.has_point(p) or (not game.encounter.selected and WILD_CARD.has_point(p)): return true
@@ -73,6 +76,9 @@ func over_ui(p: Vector2) -> bool:
 
 
 func press(pos: Vector2) -> bool:
+	if FIELD_BAR.has_point(pos) and not game.returning and preview_index<0 and not bag_open() and not planning and not game.encounter.menu:
+		game.team.command(COMMANDS[clampi(int((pos.x-368)/109),0,4)])
+		return true
 	if CRAFT.has_point(pos) and not game.returning and not game.encounter.menu:
 		game.open_craft()
 		return true
@@ -112,11 +118,8 @@ func press(pos: Vector2) -> bool:
 	if _relay_press(pos): return true
 	for i in 2:
 		if PORTRAITS[i].has_point(pos):
-			if Input.is_key_pressed(KEY_SHIFT):
-				game.team.toggle(i)
-			else:
-				game.select_crew(i)
-				if not game.team.custom and game.team.mask!=3: game.team.mask=1<<i
+			if game.team.picking=="追従":game.team.choose(game.team.who(i).actor)
+			else:game.team.select(1<<i,Input.is_key_pressed(KEY_SHIFT))
 			return true
 	if STOP.has_point(pos):
 		if _can_stop(): game.stop()
@@ -456,6 +459,9 @@ func _crew_card(i: int, j) -> void:
 	var state:String = game.team.NAMES[game.team.policy[i]]
 	if game.team.leaving(j): state="退避"
 	var task:String = _activity(j)
+	var duty:Dictionary=game.team.duties[i]
+	if not duty.is_empty() and not game.busy(j) and not game.packs[i].unloading:
+		task="追従 › "+game.team.who(1-i).label if duty.kind=="追従" else duty.kind
 	if game.team.leaving(j) and j.task==game.Task.IDLE:
 		task="舟で待機" if j.actor.distance_to(j.dock)<4 else "通れない"
 	elif game.team.paused[i] and not game.team.goal.is_empty(): task="中断中"
@@ -503,6 +509,8 @@ func _shortcuts() -> void:
 func _draw() -> void:
 	super()
 	if not game.returning:
+		if preview_index<0 and not planning and not bag_open() and not game.encounter.menu:
+			_field_strip()
 		_bank_cue()
 		_carriers()
 		_dispatch_bar()
@@ -693,3 +701,38 @@ func _goat_sign() -> void:
 	_text(p+Vector2(8,18),title,14,tint)
 	for i in 2:
 		draw_circle(p+Vector2(98+14*i,13),4,GOLD if i>=g.hits else EDGE)
+
+func _field_strip():
+	for i in 2:
+		if not (game.team.mask & (1<<i)):continue
+		var j=game.team.who(i)
+		var foot:Vector2=game.to_global(j.actor)
+		var oval:=PackedVector2Array()
+		for n in 25:oval.append(foot+Vector2.from_angle(n*TAU/24.)*Vector2(19,8)*game.scale)
+		draw_polyline(oval,INK,4)
+		draw_polyline(oval,GOLD if j==game.controlled else MINT,2)
+		if j.task==game.Task.GO and not j.route.is_empty():
+			var dest:Vector2=game.to_global(j.route[-1])
+			draw_dashed_line(foot,dest,MINT,1.5,7.)
+			draw_circle(dest,9,MINT,false,2.)
+	var origin:Vector2=game.direct.formation_start
+	var cursor:=get_global_mouse_position()
+	if origin.is_finite() and origin.distance_to(cursor)>8.:
+		draw_dashed_line(origin,cursor,MINT,2.,8.)
+		var slots:Array=game.team.place_line(game.to_local(origin),game.to_local(cursor))
+		for i in slots.size():
+			var point:Vector2=slots[i].p
+			var place:Vector2=game.to_global(point if point.is_finite() else slots[i].ideal)
+			var tone:=MINT if point.is_finite() else RISK
+			draw_circle(place,17,INK)
+			draw_circle(place,17,tone,false,2.)
+			_text(place+Vector2(-5,6),str(i+1) if point.is_finite() else "×",16,tone)
+	if game.dragged:
+		var box:=Rect2(game.drag_origin,get_global_mouse_position()-game.drag_origin).abs()
+		draw_rect(box,Color("80fcd12b"))
+		draw_rect(box,MINT,false,2.)
+	if game.team.picking=="範囲採取":
+		var s=game.at(game.get_local_mouse_position())
+		if s:draw_circle(game.to_global(s.pos),game.team.RADIUS*game.scale.x,MINT,false,2.)
+	for i in COMMANDS.size():
+		_button(Rect2(368+i*109,558,104,40),COMMANDS[i],game.team.picking==COMMANDS[i] or (i==0 and game.team.mask==3))

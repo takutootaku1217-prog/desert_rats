@@ -301,7 +301,7 @@ func _draw_plan() -> void:
 		_text(Vector2(178,505),"集める人を変えるには、戻って左下の「"+o.scope()+" ▼」を押そう",17,MINT)
 	_button(HELP_TOGGLE,"案内を休む" if guide_enabled() else "案内を再開する",false)
 	_button(DISMISS,"‹　戻る",false)
-	_text(Vector2(397,551),"地面をドラッグで見回す　Esc で戻る",15,CREAM)
+	_text(Vector2(397,551),"中ボタンドラッグで見回す　Esc で戻る",15,CREAM)
 	game.climate.view.guide(self)
 	if game.grove and game.creel:
 		var tip:="うろを選ぶと、もう1人は木を切れる"

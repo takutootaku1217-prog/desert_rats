@@ -19,6 +19,7 @@ func _init(field):
 
 func setup():
 	mix.setup(f)
+	while steps.size()<f.crew.size():steps.append(0.)
 
 func strike(p:Vector2,kind:String):
 	if mix.pool.is_empty() or not f.visible_at(p):return

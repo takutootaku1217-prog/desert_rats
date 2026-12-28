@@ -98,6 +98,8 @@ func open_entry(raw: String) -> void:
 
 func open_field(active_field, index: int, local_pack) -> void:
 	if is_open() or game.game_over: return
+	# Both field HUDs draw above the normal workshop layer (70 and 81).
+	layer = 82
 	field = active_field
 	bag = local_pack
 	actor = index
@@ -122,6 +124,7 @@ func _change(raw: String) -> void:
 func close() -> void:
 	if not is_open(): return
 	_overlay.hide()
+	layer = 40
 	_overlay.down = ""
 	if not packing.is_empty():game.cancel_facility_pack()
 	packing.clear()

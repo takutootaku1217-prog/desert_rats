@@ -18,6 +18,9 @@ func _init(field):
 	f=field
 
 func setup(saved:String):
+	while last.size()<f.crew.size():
+		last.append(Vector2(-200,-200))
+		room.append("")
 	if saved.is_empty():
 		data=Image.create(N.x,N.y,false,Image.FORMAT_L8)
 		data.fill(Color.BLACK)
@@ -44,7 +47,7 @@ func known(p:Vector2)->bool:
 
 func update():
 	var changed:=false
-	for i in 2:
+	for i in f.crew.size():
 		var p:Vector2=f.crew[i].pos
 		if p.distance_squared_to(last[i])<64:continue
 		last[i]=p
@@ -74,6 +77,8 @@ func update():
 	_window()
 	shader_mat.set_shader_parameter("a",f.crew[0].pos)
 	shader_mat.set_shader_parameter("b",f.crew[1].pos)
+	shader_mat.set_shader_parameter("third",f.crew[2].pos if f.crew.size()>2 else f.crew[0].pos)
+	shader_mat.set_shader_parameter("fourth",f.crew[3].pos if f.crew.size()>3 else f.crew[0].pos)
 
 # Only an approaching explorer lifts the veil in front of tall silhouettes.
 # Do not survey these pixels or put anything new in the field notebook.

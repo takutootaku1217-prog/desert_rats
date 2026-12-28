@@ -7,9 +7,10 @@ const SCENES = [
 	"res://minamo/Town.tscn",
 	"res://cabin/Friends.tscn",
 	"res://dunes/Room.tscn",
-	"res://dunes/aogami/Room.tscn"
+	"res://dunes/aogami/Room.tscn",
+	"res://scenes/roam/Practice.tscn"
 ]
-const NAMES = ["はじまりの街と旅路", "水輪市ミナモ", "港の仲間帳", "砂原の三種", "アオガミオオカミ"]
+const NAMES = ["はじまりの街と旅路", "水輪市ミナモ", "港の仲間帳", "砂原の三種", "アオガミオオカミ", "戦闘演習"]
 const DIMS = Vector2i(1280, 720)
 var menu
 var current := -1

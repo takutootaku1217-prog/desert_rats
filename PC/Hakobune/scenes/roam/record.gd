@@ -36,9 +36,17 @@ static func valid(d) -> bool:
 	if not d.get("pin") is Vector2 or not d.get("places") is Dictionary: return false
 	for key in d.places:
 		if not key is String or not d.places[key] is Vector2:return false
+	if d.has("policies"):
+		if not d.policies is Array or d.policies.size()>4:return false
+		for row in d.policies:
+			if not row is Dictionary or not row.get("name") is String or row.get("policy") not in ["中立","積極攻撃","無抵抗","護衛"]:return false
+	if d.has("extra_packs"):
+		if not d.extra_packs is Array or d.extra_packs.size()>2:return false
+		for pack in d.extra_packs:
+			if not Pack.valid(pack):return false
 	if not d.get("boxes") is Array or d.boxes.size()>5: return false
 	for b in d.boxes:
-		if not b is Dictionary or not b.get("pos") is Vector2 or not Rect2(0,0,12800,7200).has_point(b.pos) or not Pack.valid(b.get("bag")): return false
+		if not b is Dictionary or not b.get("pos") is Vector2 or not Rect2(0,0,12800,7200).has_point(b.pos) or not Pack.valid(b.get("bag"),GatherDB.CARRY_MAX): return false
 	if not d.get("land") is Dictionary or not d.land.get("built") is Array: return false
 	for k in d.land.built:
 		if not k is int or k<0 or k>=4: return false
@@ -69,9 +77,20 @@ static func commit(f)->bool:
 		here=Visit.area(original)
 		original.free()
 	here.packs=[f.crew[0].bag.save_data(),f.crew[1].bag.save_data()]
+	var extra:Array=game.get_meta(KEY,{}).get("extra_packs",[]).duplicate(true)
+	for i in range(2,f.crew.size()):
+		if extra.size()<=i-2:extra.append({})
+		extra[i-2]=f.crew[i].bag.save_data()
 	var boxes:=[]
 	for box in f.boxes: boxes.append({"pos":box.pos,"bag":box.bag.save_data()})
-	var data={"version":1,"seed":f.seed_value,"elapsed":f.elapsed,"depart":game.director.elapsed,
+	# Only per-member preferences survive docking. Never revive an enemy
+	# queue, a healing target, a flight order or an active block on load.
+	var policies:=[]
+	for i in f.crew.size():
+		var member:Dictionary=f.crew[i]
+		var policy:String=f.jobs.state[i].previous_policy if member.policy=="逃げろ" else member.policy
+		policies.append({"name":member.name,"policy":policy})
+	var data={"policies":policies,"extra_packs":extra,"version":1,"seed":f.seed_value,"elapsed":f.elapsed,"depart":game.director.elapsed,
 		"map":Marshalls.raw_to_base64(f.fog.data.get_data()),"places":f.places,"pin":f.pin,
 		"landmarks":f.scenery.save_data(),"nodes":f.nodes.save_data(),"land":f.terrain.save_data(),"boxes":boxes,"wild":f.wild.save_data()}
 	# Work on the duplicated record only. Rejecting a snapshot must leave

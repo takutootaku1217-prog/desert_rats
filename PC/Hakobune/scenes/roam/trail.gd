@@ -11,6 +11,7 @@ const MINI=Rect2(1073,79,182,105)
 const FIG=preload("actors.gd")
 const I=GameData.Item
 var f
+var combat
 var regions:={}
 var c:Node2D
 var chart:ImageTexture
@@ -25,9 +26,12 @@ var book:=preload("fieldbook.gd").new()
 var chart_view:=Rect2(0,0,12800,7200)
 var shown_place:=Vector2.INF
 var drawn_menu:=""
-var hazards:=[-1,-1]
+var hazards:=[]
+var threatened:=-1
 
-func _init(field):f=field
+func _init(field):
+	f=field
+	combat=preload("tactics_ui.gd").new(field)
 func plate(r:Rect2,col:=INK,edge:=EDGE):
 	c.draw_rect(r,col)
 	c.draw_rect(r,edge,false,1.)
@@ -58,15 +62,27 @@ func at(p:Vector2)->String:
 
 func _escape_cmd()->String:
 	# A mixed selection must never cancel a retreat under fire.
-	for i in 2:
+	for i in f.crew.size():
 		if (f.mask & (1 << i)) and f.crew[i].policy!="逃げろ":
 			return "retreat"
 	return "restart"
 
 func _feeder()->int:
-	return f.active if f.mask==3 else (0 if f.mask==1 else 1)
-func act(key:String):
+	if f.mask & (1<<f.active):return f.active
+	for i in f.crew.size():
+		if f.mask & (1<<i):return i
+	return f.active
+
+func scope()->String:
+	if not f.mask:return "未選択"
+	if f.mask==f.all_mask():return "全員"
+	if f.mask & (f.mask-1):return "選択班"
+	return f.crew[_feeder()].name
+
+func act(key:String,shift:=false):
 	print("RANGE click ",key," t=",snappedf(f.clock,.01))
+	if combat.act(key):return
+	if key in ["retreat","restart","orders","equip","chart","craft","back"]:f.pending=""
 	match key:
 		"craft":f.open_craft()
 		"orders","method":f.panel.show()
@@ -78,10 +94,25 @@ func act(key:String):
 		"guide":f.panel.show(4)
 		"collect":f.panel.show(2)
 		"equip":f.panel.show(3)
-		"all":f.set_mask(3 if f.mask!=3 else 1<<f.active)
+		"all":f.set_mask(f.all_mask())
+		"free","stay","follow","area","guard","deposit":
+			if not f.mask:
+				f.notice("仲間を選んでください")
+				return
+			f.selected=""
+			f.pending="" if f.pending==key else key
+			if key in ["free","stay","deposit"]:
+				f.pending=""
+				f.jobs.set_role(f.mask,{"free":"自由行動","stay":"位置維持","deposit":"舟へ帰還"}[key])
 		"track","resume_view":f.tracking=true
 		"pilot0","pilot1":f.set_active(int(key.right(1)))
-		"scope0","scope1":f.set_mask(1<<int(key.right(1)))
+		"scope0","scope1","scope2","scope3":
+			var i:=int(key.right(1))
+			if f.pending=="aid":f.tactics.aid(f.mask,1<<i)
+			elif f.pending in ["follow","guard"]:
+				f.jobs.follow(f.mask,i,"護衛" if f.pending=="guard" else "追従")
+				f.pending=""
+			else:f.set_mask((f.mask if shift else 0)^(1<<i))
 		"chart":
 			map_page=0
 			f.menu="chart"
@@ -104,21 +135,16 @@ func act(key:String):
 		"cancel_back":f.cancel_recall()
 		"retreat":f.jobs.set_policy(f.mask,"逃げろ")
 		"restart":f.jobs.set_role(f.mask,"再開")
-		"resume0","resume1":
-			var i:=int(key.right(1))
-			if (f.mask & (1<<i)) and _paused(i):f.jobs.set_role(1<<i,"再開")
-		"resume_both":
-			if f.mask==3 and _paused(0) and _paused(1):f.jobs.set_role(3,"再開")
-		"watch0","watch1":
+		"watch0","watch1","watch2","watch3":
 			var i:=int(key.right(1))
 			f.focus(f.crew[i].pos)
 			f.click_pos=f.crew[i].pos
 			f.beacon_time=f.clock+1.6
-		"cover0","cover1":f.jobs.cover(int(key.right(1)))
-		"escape0","escape1":
+		"cover0","cover1","cover2","cover3":f.jobs.cover(int(key.right(1)),threatened)
+		"escape0","escape1","escape2","escape3":
 			var i:=int(key.right(1))
 			if not f.returning:f.jobs.set_policy(1<<i,"逃げろ")
-		"escort.-1","escort.0","escort.1":
+		"escort.-1","escort.0","escort.1","escort.2","escort.3":
 			if f.selected=="mob" and f.wild.all[f.target].tamed:
 				f.wild.assign(f.target,int(key.substr(7)))
 		"jump":f.jobs.dodge(f.active)
@@ -211,7 +237,7 @@ func _map(r:Rect2,full:bool):
 			labels.append(tag)
 	_routes(view,r,full)
 	if view.has_point(f.BASE):c.draw_rect(Rect2(r.position+(f.BASE-view.position)/view.size*r.size-Vector2(5,5),Vector2(10,10)),GOLD)
-	for j in [1-f.active,f.active]:
+	for j in f.crew.size():
 		var p:Vector2=r.position+(f.crew[j].pos-view.position)/view.size*r.size
 		if r.has_point(p):
 			c.draw_circle(p,6,INK)
@@ -228,25 +254,33 @@ func _paused(i:int)->bool:
 # The actor index is part of each hit region so an alert changing between
 # pointer down/up cannot give an order to the other crew member.
 func _danger():
-	for i in 2:hazards[i]=f.jobs.danger_for(i)
-	var who:int=f.active if hazards[f.active]>=0 else 1-f.active
-	if hazards[who]<0:return
-	if hazards[1-who]>=0 and f.wild.all[hazards[who]].state in ["alert","chase"] and f.wild.all[hazards[1-who]].state not in ["alert","chase"]:
-		who=1-who
+	hazards.resize(f.crew.size())
+	var who:=-1
+	for i in f.crew.size():
+		hazards[i]=f.jobs.danger_for(i)
+		if hazards[i]<0:continue
+		if who<0 or f.wild.all[hazards[who]].state in ["alert","chase"]:who=i
+	threatened=who
+	if who<0:return
+	var helper:=1 if who==0 else 0
+	for i in f.crew.size():
+		if i!=who and f.jobs.cover_reason(i,who)=="":
+			helper=i
+			break
 	var k:int=hazards[who]
 	var m:Dictionary=f.wild.all[k]
 	var ward:Dictionary=f.crew[who]
-	var ally:Dictionary=f.crew[1-who]
+	var ally:Dictionary=f.crew[helper]
 	var bg:=Rect2(268,71,788,55)
 	plate(bg,INK,CORAL)
 	var urgent:String="接近" if m.state=="chase" else "攻撃"
 	if m.state=="alert":urgent="警戒中"
 	txt(Vector2(278,105),"！"+ward.name+"　"+m.name+"が"+urgent,17,CORAL,326)
 	btn(Rect2(611,77,114,43),"場所を見る","watch%d"%who,false,GOLD,16)
-	var hint:String=f.jobs.cover_reason(1-who)
-	if f.wild.protects(k,1-who) or m.bond>0:hint="餌付け中"
+	var hint:String=f.jobs.cover_reason(helper,who)
+	if f.wild.protects(k,helper) or m.bond>0:hint="餌付け中"
 	if hint.is_empty():
-		btn(Rect2(733,77,148,43),ally.name+"が護衛","cover%d"%(1-who),false,MINT,16)
+		btn(Rect2(733,77,148,43),ally.name+"が護衛","cover%d"%(helper),false,MINT,16)
 	else:
 		txt(Vector2(733,104),hint,16,MINT,148,HORIZONTAL_ALIGNMENT_CENTER)
 	if ward.policy=="逃げろ" or f.jobs.state[who].resting:
@@ -256,7 +290,8 @@ func _danger():
 	regions["block"]=bg
 
 func _card(i:int)->Rect2:
-	return Rect2(16+i*228,616,220,88)
+	var width:=floori(620./f.crew.size())
+	return Rect2(14+i*width,616,width-6,92)
 
 # The dock stop is a large basin. A broken cart in that same basin may
 # still be many steps away from the ship. Use each actual drop position.
@@ -345,7 +380,7 @@ func _cargo_hint(i:int)->String:
 	for item in a.bag.ITEMS:
 		var count:int=a.bag.count(item)+r.wagon.count(item)
 		if count>0:contents.append("%s×%d"%[f.item_name(item),count])
-	var hint:String="%s　HP %d　"%[a.name,ceili(a.hp)]
+	var hint:String="%s　HP %d　1枠60個　"%[a.name,ceili(a.hp)]
 	var why:=work_hint(i)
 	if not why.is_empty() and contents.is_empty():
 		return hint+why if why.length()<=17 else a.name+"　"+why
@@ -355,24 +390,24 @@ func _cargo_hint(i:int)->String:
 	elif r.resting or a.policy=="逃げろ":hint+="舟へ "
 	elif r.hold:hint+="持ち歩き "
 	elif r.loaded or r.unloading or r.job.get("type") in ["carrier","home"]:hint+="舟へ "
-	elif r.job.get("type")=="work":hint+="箱へ " if r.job.box!=f.jobs.NONE else "舟へ "
+	elif r.haul:hint+="箱へ " if r.job.box!=f.jobs.NONE else "舟へ "
 	return hint+"・".join(contents)
 
 # Right-click addresses the checked cards. WASD always drives the pilot.
 # Keep the warning off the world target and out of the notification slot.
 func _move_hint():
-	if f.selected or f.drag or f.hover not in ["","dock","crew"]:return
+	if f.selected or f.pending or f.drag or f.hover not in ["","dock","crew"]:return
 	if f.mouse.y<65 or f.mouse.y>=614 or at(f.mouse)!="":return
 	var shift:=Input.is_key_pressed(KEY_SHIFT)
 	if f.clock>f.pointing_until and not shift:return
 	var pending:=false
 	var full:=false
-	for i in 2:
+	for i in f.crew.size():
 		if not (f.mask & (1<<i)):continue
 		var r=f.jobs.state[i]
 		if r.job.get("type","") in ["work","carrier","home","fight"] or not r.queue.is_empty():pending=true
 		if r.queue.size()>=12:full=true
-	var who:String="全員" if f.mask==3 else f.crew[_feeder()].name
+	var who:String=scope()
 	var dock:bool=f.hover=="dock" and not Input.is_key_pressed(KEY_CTRL)
 	var hint:=""
 	if pending:
@@ -405,12 +440,15 @@ func _top():
 			"双瀑の峡谷":"滝の奥へは鉄製ピッケルを持って進もう",
 			"水没庭園の湖":"北東に湖を渡る道。水際のアーチを調べよう"
 		}.get(where,"M で地図を開くと、歩いた土地へ戻れる")
+	var tip:String=combat.hover()
+	if tip:msg=tip
 	if f.clock<f.until:msg=f.headline
-	elif not f.returning:
-		for i in 2:
+	if not f.returning:
+		for i in f.crew.size():
 			if _card(i).has_point(f.mouse):msg=_cargo_hint(i)
 	var alert:String=f.terrain.alert
 	if not f.returning:_danger()
+	if f.pending!="":msg=combat.hint()
 	if f.returning:msg="荷物を持って舟へ移動中"
 	plate(Rect2(272,14,528,49),INK,EDGE)
 	txt(Vector2(284,46),msg,18,PAPER,504,HORIZONTAL_ALIGNMENT_CENTER)
@@ -435,6 +473,7 @@ func _top():
 	regions["chart"]=MINI
 	btn(Rect2(1163,153,101,38),"製作 K","craft",false,MINT,16)
 	txt(Vector2(1081,176),"M　地図",14,PAPER)
+	btn(Rect2(1163,196,101,36),"装備 V","equip",false,MINT,16)
 	for k in f.terrain.bridges.size():
 		var pos:Vector2=f.terrain.bridges[k]
 		if not f.visible_at(pos) or k in f.terrain.built:continue
@@ -446,53 +485,75 @@ func _top():
 		var pos:Vector2=f.screen(f.pin).clamp(Vector2(75,130),Vector2(970,527))
 		plate(Rect2(pos-Vector2(55,20),Vector2(110,31)),INK,CORAL)
 		txt(pos+Vector2(-48,1),"印まで%d歩"%ceili(f.pin.distance_to(f.crew[f.active].pos)/32),15,CORAL)
+# A hover shows physical stacks. The card itself stays legible in a party
+# of four. Nothing here owns stock or pauses the ongoing harvest.
+func _pack_preview(i:int):
+	var b=f.crew[i].bag
+	if b.total()==0 or f.pending!="" or f.selected!="" or f.drag:return
+	var slots:Array=b.slots()
+	var width:int=124+b.capacity()*60
+	var p:=Vector2(maxf(14.,_card(i).get_center().x-width*.5),537)
+	plate(Rect2(p,Vector2(width,70)),INK,MINT)
+	txt(p+Vector2(12,29),"個人バッグ",17,GOLD,100)
+	txt(p+Vector2(12,53),"1枠 %d個"%b.STACK,15,MINT,100)
+	for j in b.capacity():
+		var start:=p+Vector2(114+j*60,8)
+		plate(Rect2(start,Vector2(54,54)),HUE)
+		if j>=slots.size():continue
+		var row:Array=slots[j]
+		c.draw_texture_rect(ItemDB.tex(row[0]),Rect2(start+Vector2(9,0),Vector2(35,35)),false)
+		txt(start+Vector2(1,49),str(row[1]),16,GOLD if row[1]==b.STACK else PAPER,52,HORIZONTAL_ALIGNMENT_CENTER)
+
 func _bottom():
-	for i in 2:
-		var x:int=16+i*228
-		var a=f.crew[i]
-		var r:=_card(i)
-		var picked:bool=(f.mask & (1<<i))!=0
-		regions["scope%d"%i]=r
-		plate(r,INK,GOLD if picked else (PAPER if r.has_point(f.mouse) else EDGE))
-		c.draw_texture_rect(FIG.FRAMES[i].get_frame_texture("idle_S",0),Rect2(x-17,613,82,82),false)
-		txt(Vector2(x+50,643),("✓ " if picked else "")+a.name,18,GOLD if picked else PAPER,99)
-		txt(Vector2(x+145,643),_headcount(i),16,MINT,69)
+	for i in f.crew.size():
+		var rect:=_card(i)
+		var x:=rect.position.x
+		var w:=int(rect.size.x)
+		var a:Dictionary=f.crew[i]
+		var r=f.jobs.state[i]
+		var picked:bool=f.mask & (1<<i)
+		var tone:=GOLD if i==f.active else MINT
+		regions["scope%d"%i]=rect
+		plate(rect,Color("214940") if picked else INK,tone if picked else EDGE)
+		if picked:c.draw_rect(Rect2(x,616,w,4),tone)
+		txt(Vector2(x+8,642),("✓ " if picked else "")+a.name,16,tone if picked else PAPER,w-55)
+		txt(Vector2(rect.end.x-52,642),f.jobs.formation_role(i),14,MINT,48)
 		var status:=crew_label(i)
-		if hazards[i]>=0:
-			status="！"+status
-			c.draw_rect(Rect2(x,616,4,88),CORAL)
-		txt(Vector2(x+50,668),status,16,CORAL if hazards[i]>=0 else PAPER,166)
-		var health:=MINT if a.hp>FieldOperations.RETREAT_HP else CORAL
-		txt(Vector2(x+11,688),"体力 %d"%ceili(a.hp),16,health,108)
-		c.draw_rect(Rect2(x+11,693,108,5),EDGE)
-		c.draw_rect(Rect2(x+11,693,1.08*a.hp,5),health)
-		if f.jobs.state[i].cover_until>=0:
-			txt(Vector2(x+128,694),"臨時護衛",14,GOLD,83)
-		elif not f.terrain.same_area(a.pos,f.crew[f.active].pos) and a.policy=="中立":
-			txt(Vector2(x+121,695),f.terrain.area(a.pos),14,GOLD,95)
-		else:txt(Vector2(x+128,694),a.policy,14,MINT,83)
-	for i in 2:
-		btn(Rect2(476+i*119,616,113,40),("操作 " if i==f.active else "交代 ")+f.crew[i].name,"pilot%d"%i,i==f.active,GOLD,15)
-	btn(Rect2(476,664,113,40),"全員","all",f.mask==3,MINT,16)
-	var escape:=_escape_cmd()
-	var who:String="全員" if f.mask==3 else f.crew[_feeder()].name
-	var restart:=escape=="restart"
-	btn(Rect2(595,664,113,40),who+"・再開" if restart else who+"を逃がす",escape,false,MINT if restart else CORAL,15)
-	btn(Rect2(720,616,159,42),"Q　指示を出す","orders",true)
-	btn(Rect2(720,666,159,38),"発見した素材","collect",false,MINT,16)
-	btn(Rect2(889,616,150,42),"装備・設置","equip")
-	btn(Rect2(889,666,150,38),"回避　Space","jump",false,MINT,16)
-	btn(Rect2(1049,616,103,42),"視点追従","track",false,GOLD,16)
-	btn(Rect2(1161,616,47,42),"−","minus")
-	btn(Rect2(1217,616,47,42),"＋","plus")
-	var helper:=Rect2(1049,666,215,38)
-	var worker:=_feeder()
-	if f.mask==3 and not _paused(worker):worker=1-worker
-	if f.mask==3 and _paused(0) and _paused(1):
-		btn(helper,"２人の仕事を再開","resume_both",true,MINT,16)
-	elif _paused(worker):
-		btn(helper,f.crew[worker].name+"の仕事を再開","resume%d"%worker,true,MINT,16)
-	else:btn(helper,"？　操作のヒント","guide",false,MINT,16)
+		if r.job.has("leader") and not r.hold and not r.resting and r.reactive<0 and not r.assisting and r.warning=="" and a.policy!="逃げろ":
+			status=a.role+" › "+f.crew[r.job.leader].name
+		elif r.job.get("type")=="work" and not r.hold and not r.resting and a.policy!="逃げろ" and not r.assisting:
+			if r.job.role=="自由行動":status="自由・"+status
+			elif r.job.radius==f.jobs.RANGE:status="範囲・"+status
+		if f.tactics.guarding(i):status="防御中"
+		elif r.job.get("type")=="aid" and not r.hold and not r.resting and a.policy!="逃げろ" and not r.assisting and r.aid_target<0 and r.warning=="" and a.status!="回復経路なし":
+			status="回復待機・"+f.tactics.patient_label(r.job.patients)
+		txt(Vector2(x+8,665),status,15,CORAL if hazards[i]>=0 else PAPER,w-14)
+		var bag=a.bag
+		var free:int=bag.capacity()-bag.slots().size()
+		var full:bool=bag.full() or (r.haul and r.job.get("box")==f.jobs.NONE and not r.job.has("amount"))
+		var label:String="満杯" if full else ("空%d枠"%free if free else "同種のみ")
+		var stance:String=f.tactics.policy(i)
+		txt(Vector2(x+8,689),_headcount(i)+" "+label,14,GOLD if full else MINT,w-57)
+		txt(Vector2(rect.end.x-49,689),stance,13,CORAL if stance in ["攻勢","退避"] else GOLD,42,HORIZONTAL_ALIGNMENT_RIGHT)
+		c.draw_rect(Rect2(x+8,697,w-16,4),EDGE)
+		c.draw_rect(Rect2(x+8,697,(w-16)*a.hp/100.,4),MINT if a.hp>30 else CORAL)
+
+func _icon(i:int,p:Vector2,color:Color):
+	match i:
+		0:
+			for d in [Vector2(-5,3),Vector2(5,3),Vector2(0,-5)]:c.draw_circle(p+d,3,color)
+		1:
+			c.draw_line(p+Vector2(-6,6),p+Vector2(6,-6),color,2)
+			c.draw_polyline([p+Vector2(-3,-6),p+Vector2(6,-6),p+Vector2(6,3)],color,2)
+		2:
+			for dx in [-6,1]:
+				c.draw_polyline([p+Vector2(dx,-6),p+Vector2(dx+5,0),p+Vector2(dx,6)],color,2)
+		3:
+			for dx in [-4,3]:c.draw_rect(Rect2(p+Vector2(dx,-6),Vector2(3,13)),color)
+		4:
+			c.draw_circle(p,8,color,false,1.5)
+			c.draw_circle(p,3,color)
+
 func _choice():
 	var k:int=f.target
 	var type:String=f.selected
@@ -514,7 +575,7 @@ func _choice():
 	var food_label:="餌を渡す　F"
 	var primary:=true
 	var worker:=_feeder()
-	var who:String="全員" if f.mask==3 else f.crew[worker].name
+	var who:String=scope()
 	var method:=""
 	match type:
 		"gate":
@@ -538,7 +599,7 @@ func _choice():
 				elif f.mode in [3,4]:
 					who="２人で"
 					if plan.box<0:method="箱なし・手分け"
-			elif f.mask==3 and f.mode==0:
+			elif f.mask & (f.mask-1) and f.mode==0:
 				# One site takes one worker even if both cards are selected.
 				who="１人で"
 			if sub=="":sub=f.nodes.reason(k,worker)
@@ -577,7 +638,7 @@ func _choice():
 					if not food_ready:food_label="餌の在庫を見る"
 					elif feeder>=0:food_label=f.crew[worker].name+"が餌　F"
 				primary=m.kind!="neck" and not food_ready and m.bond==0
-			if m.dead or m.tamed:action=""
+			if not f.jobs._valid_mob(k):action=""
 			if m.tamed and not m.dead:
 				title=m.name+"　誰についていく？"
 				escort=true
@@ -607,9 +668,10 @@ func _choice():
 	if eat:btn(Rect2(798,546,145,43),food_label,"feed",food_ready,MINT,16)
 	if escort:
 		var lead:int=f.wild.all[k].get("escort",-1)
-		btn(Rect2(630,546,111,43),"操作中の人","escort.-1",lead==-1,MINT,16)
-		for i in 2:
-			btn(Rect2(748+i*100,546,94,43),f.crew[i].name,"escort.%d"%i,lead==i,MINT,16)
+		btn(Rect2(630,546,72,43),"操作中","escort.-1",lead==-1,MINT,15)
+		var width:=floori(242./f.crew.size())
+		for i in f.crew.size():
+			btn(Rect2(706+i*width,546,width-4,43),f.crew[i].name,"escort.%d"%i,lead==i,MINT,15)
 	btn(Rect2(952,546,50,43),"×","unselect")
 	regions["choice_bg"]=bg
 func _modal():
@@ -632,7 +694,7 @@ func _modal():
 		btn(Rect2(657,628,146,44),"今いる所に印","pin")
 		btn(Rect2(812,628,113,44),"印を消す","clear")
 		btn(Rect2(935,628,148,44),"舟を見る","me")
-		var who:String="全員" if f.mask==3 else f.crew[0 if f.mask==1 else 1].name
+		var who:String=scope()
 		plate(Rect2(1113,26,162,668))
 		txt(Vector2(1123,63),who+"に指示",17,GOLD,148)
 		txt(Vector2(1123,92),"歩いて戻る",18,MINT,148)
@@ -653,7 +715,7 @@ func _modal():
 		_notes()
 	elif f.menu=="return":
 		plate(Rect2(367,240,546,222))
-		txt(Vector2(401,294),"２人で舟へ戻りますか？",24,GOLD)
+		txt(Vector2(401,294),"全員で舟へ戻りますか？",24,GOLD)
 		txt(Vector2(401,330),"荷物を運び、駅で旅を保存できます。箱はここに残ります。",16)
 		txt(Vector2(401,357),"舟に着くまでは、帰還をやめて仕事を再開できます。",16,MINT)
 		btn(Rect2(401,380,215,50),"探索を続ける","close")
@@ -678,19 +740,26 @@ func draw(canvas:Node2D):
 	if f.menu!="":
 		_modal()
 		return
-	if f.drag and f.button==MOUSE_BUTTON_LEFT:
-		var area:=Rect2(f.cursor_from,f.mouse-f.cursor_from).abs()
-		plate(area,Color("80fcd12b"),MINT)
-	_top()
+	if not f.returning:combat.field(self)
+	if f.pending=="area" and f.hover=="node" and f.hover_id>=0:
+		c.draw_arc(f.screen(f.nodes.all[f.hover_id].pos),f.jobs.RANGE*f.zoom,0,TAU,96,MINT,2.)
+	if not f.returning:combat.commands(self)
+	if f.drill:
+		hazards.resize(f.crew.size())
+		for i in f.crew.size():hazards[i]=f.jobs.danger_for(i)
+		f.drill.top(self)
+	else:_top()
 	if f.returning:return
 	_bottom()
 	_choice()
-	_journey()
+	if not f.drill:_journey()
+	for i in f.crew.size():
+		if _card(i).has_point(f.mouse):_pack_preview(i)
 	var j:int=f.scenery.within()
 	if j>=0 and not f.selected:
 		var first:bool=not (f.scenery.examined & (1<<j))
 		btn(Rect2(22,546,248,44),f.scenery.TITLES[j]+("　E" if first else "  ✓"),"inspect",first,MINT,17)
-	_move_hint()
+	if not f.drill:_move_hint()
 	if f.clock<f.scenery.note_until and not regions.has("block") and not regions.has("toward"):
 		var line:String=f.scenery.last_note
 		plate(Rect2(290,73,694,36))

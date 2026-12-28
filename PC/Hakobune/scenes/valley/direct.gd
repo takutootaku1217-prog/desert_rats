@@ -10,6 +10,7 @@ var manual := false
 var held_spot
 var held_by
 var press_age := 0.0
+var formation_start := Vector2.INF
 
 func _init(world) -> void:
 	field = world
@@ -35,6 +36,7 @@ func forget_hold(stop_work := false) -> void:
 	press_age = 0.0
 
 func reset() -> void:
+	formation_start=Vector2.INF
 	release()
 	forget_hold(true)
 	field.pressed = false
@@ -56,6 +58,7 @@ func key(event: InputEventKey) -> bool:
 	# A fresh movement key always takes Nezu. Nico's last order stays intact.
 	if field.controlled!=j: field.select_crew(0)
 	if not manual:
+		field.team.duties[0]={}
 		forget_hold(true)
 		field.pressed = false
 		field.dragged = false
@@ -136,13 +139,20 @@ func interact() -> void:
 	field.order(s.rect().get_center())
 
 func mouse(event: InputEventMouseButton) -> bool:
-	if event.button_index==MOUSE_BUTTON_RIGHT and event.pressed:
-		if field.hud.over_ui(event.position): return true
-		reset()
-		var world: Vector2 = field.to_local(event.position)
-		if field.at(world) or world.distance_to(field.encounter.pos-Vector2(0,9))<25:
-			field.order(world)
-		else: field.stop()
+	if event.button_index==MOUSE_BUTTON_RIGHT:
+		if event.pressed:
+			if field.hud.over_ui(event.position):return true
+			reset()
+			if field.team.mask==field.team.BOTH:
+				formation_start=event.position
+			else:field.team.issue(field.to_local(event.position))
+		elif formation_start!=Vector2.INF:
+			var origin:=formation_start
+			formation_start=Vector2.INF
+			if field.hud.over_ui(event.position):return true
+			if origin.distance_to(event.position)>8.:
+				field.team.place_line(field.to_local(origin),field.to_local(event.position),true)
+			else:field.team.issue(field.to_local(event.position))
 		return true
 	if event.button_index!=MOUSE_BUTTON_LEFT: return false
 	if not event.pressed:

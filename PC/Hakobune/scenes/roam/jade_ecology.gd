@@ -237,8 +237,8 @@ func approaches(w,m:Dictionary,i:int,d:float)->bool:
 	if m.home.distance_to(w.f.crew[i].pos)>264.:return false
 	if w.f.elapsed<m.sated and d>62.:return false
 	if m.temper=="慎重":
-		var mate:Dictionary=w.f.crew[1-i]
-		if mate.hp>0 and mate.pos.distance_to(w.f.crew[i].pos)<156.:return false
+		for mate in w.f.crew:
+			if mate!=w.f.crew[i] and mate.hp>0 and mate.pos.distance_to(w.f.crew[i].pos)<156.:return false
 		if m.hunger<.35 and d>83.:return false
 	# Never chain a group ambush onto an already telegraphed crew attack.
 	for k in w.awake:

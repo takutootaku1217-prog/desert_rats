@@ -234,7 +234,7 @@ static func _recover(w,m: Dictionary,hit: int) -> void:
 static func _rush(w,m: Dictionary,dt: float) -> void:
 	var lane: Lane = m.lane
 	var bodies := {}
-	for i in 2:
+	for i in w.f.crew.size():
 		if w.f.jobs.intangible(i) or w.f.crew[i].hp<=0: continue
 		var p: Vector2 = w.f.crew[i].pos
 		if p.distance_squared_to(m.pos)>40.*40. or not w.f.terrain.melee_clear(m.pos,p): continue
@@ -265,12 +265,11 @@ static func _commit(w,m: Dictionary,dt: float) -> void:
 	var lane: Lane = m.lane
 	var cue: float = m.duration-.38
 	if m.timer>=cue and m.timer-dt<cue:
-		for i in 2:
+		for i in w.f.crew.size():
 			var actor: Dictionary = w.f.crew[i]
-			if actor.policy not in ["中立","護衛","無抵抗","逃げろ"]: continue
 			if m.kind=="neck" and actor.policy not in ["無抵抗","逃げろ"]: continue
 			if (lane.threatens(actor.pos) if lane else _within_snout(m,actor.pos)) and w.f.terrain.melee_clear(m.pos,actor.pos):
-				w.f.jobs.dodge(i)
+				w.f.tactics.respond(i,m)
 	if m.timer+.000001<m.duration: return
 	if lane:
 		var speed := GOAT_SPEED if m.kind=="goat" else LEAP_SPEED
@@ -281,7 +280,10 @@ static func _commit(w,m: Dictionary,dt: float) -> void:
 static func _thrust(w,m: Dictionary,dt: float) -> void:
 	if m.timer>=m.duration*.5 and m.timer-dt<m.duration*.5:
 		var from_target: int = m.target
-		for i in [from_target,1-from_target]:
+		var order:=range(w.f.crew.size())
+		order.erase(from_target)
+		order.push_front(from_target)
+		for i in order:
 			var p: Vector2 = w.f.crew[i].pos
 			if not _within_snout(m,p) or w.f.crew[i].hp<=0 or w.f.jobs.intangible(i): continue
 			if not w.f.terrain.melee_clear(m.pos,p): continue
@@ -321,11 +323,10 @@ static func fight(w,m: Dictionary,dt: float,p: Vector2) -> void:
 		_:
 			var reach := 67. if m.kind=="goat" else (54. if m.kind=="neck" else 112.)
 			var d: float = m.pos.distance_to(p)
-			var limit := 368. if m.temper=="執念深い" else 240.
 			if m.hp<=.38*m.max_hp:
 				w._flee(m,p)
 				m.cool=9.
-			elif w.f.returning or w.f.crew[m.target].hp<=0 or d>242. or p.distance_to(m.home)>limit or m.timer>m.duration:
+			elif w.f.returning or w.f.crew[m.target].hp<=0 or d>m.pursuit or p.distance_to(m.home)>m.leash or m.timer>m.duration:
 				w._withdraw(m)
 			# A goat may still charge an outcrop. The lane is clipped at
 			# its face, so the warning shows the crash the player set up.

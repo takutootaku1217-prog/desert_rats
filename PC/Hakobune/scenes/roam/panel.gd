@@ -13,26 +13,26 @@ const SAND := Color("f3ac83")
 const TABS := ["仕事", "戦う時", "集める", "装備・設置", "操作のヒント"]
 const ROLE := ["追従", "待機", "自動作業", "自由行動", "運搬", "護衛", "舟へ帰還", "再開"]
 const TASK := [
-	["ついていく", "もう１人と歩く"],
+	["ついていく", "追従先をクリック"],
 	["待つ", "今の仕事を中断"],
 	["近くで作業", "この辺で見つけた物"],
 	["自由に作業", "広い範囲で見つけた物"],
 	["荷物を運ぶ", "箱の中身を舟へ"],
-	["付きそう", "もう１人を護衛し続ける"],
+	["付きそう", "護衛先をクリック"],
 	["舟へ行く", "荷を持って舟へ"],
 	["再開する", "中断した仕事に戻る"],
 ]
 const POLICY := ["積極攻撃", "中立", "護衛", "無抵抗", "逃げろ"]
 const RULES := [
-	["先に攻撃", "近くの生き物に向かう。餌付け中は見守る"],
-	["身を守る", "自分を狙う敵にだけ反撃し、仕事に戻る"],
+	["攻勢", "近くの獲物を続けて狙う。餌付け中は見守る"],
+	["迎撃", "自分や追従先を狙う敵に反撃し、仕事に戻る"],
 	["仲間を守る", "仕事の近くで、仲間を狙う敵にも反撃する"],
-	["戦わない", "反撃せず、敵の攻撃をよける"],
+	["非戦闘", "直接攻撃を指示したときだけ戦う"],
 	["逃げる", "荷を持って舟に逃げる。再開で仕事に戻る"],
 ]
 const MODE := ["選んだ人", "おまかせ", "手分け", "荷車", "集荷箱"]
 const EFFECT := [
-	"選んだ人が、指定した木や岩だけを採って舟へ運びます。",
+	"選んだ人が、指定した木や岩だけを採り、荷物を保持します。",
 	"選んだ人にかかわらず、得意な１人が取りに行きます。",
 	"選んだ人が、指定した場所の周りで同じ素材を集めます。",
 	"２人で分担。近くの箱から荷車でまとめて運ぶ。遠い鉱脈に。",
@@ -53,6 +53,7 @@ func _init(field):
 	f = field
 
 func show(section: int = 0) -> void:
+	f.pending = ""
 	f.menu = "orders"
 	page = clampi(section, 0, TABS.size()-1)
 	_buttons.clear()
@@ -65,7 +66,7 @@ func show(section: int = 0) -> void:
 	if not _known.has(_wanted):
 		_wanted = -1 if _known.is_empty() else int(_known.keys()[0])
 
-func click(p: Vector2) -> void:
+func click(p: Vector2, shift:=false) -> void:
 	if not FRAME.has_point(p):
 		f.menu = ""
 		return
@@ -77,7 +78,7 @@ func click(p: Vector2) -> void:
 		match b.action:
 			"close": f.menu = ""
 			"tab": page = b.arg
-			"scope": f.set_mask(b.arg)
+			"scope": f.set_mask(f.mask ^ b.arg if shift and b.arg!=f.all_mask() else b.arg)
 			"pilot": f.set_active(b.arg)
 			"mode": f.mode = b.arg
 			"item": _wanted = b.arg
@@ -87,7 +88,8 @@ func click(p: Vector2) -> void:
 				f.jobs.set_target(f.mask, _wanted, _amount)
 			"role":
 				f.menu = ""
-				f.jobs.set_role(f.mask, ROLE[b.arg])
+				if ROLE[b.arg] in ["追従","護衛"]:f.ui.act("follow" if b.arg==0 else "guard")
+				else:f.jobs.set_role(f.mask, ROLE[b.arg])
 			"policy":
 				f.menu = ""
 				f.jobs.set_policy(f.mask, POLICY[b.arg])
@@ -103,7 +105,11 @@ func click(p: Vector2) -> void:
 			"mark":
 				f.menu = ""
 				f.mark()
-			"home": f.menu = "return"
+			"home":
+				if f.drill:
+					f.menu=""
+					f.drill.reset()
+				else:f.menu="return"
 		return
 
 func _line(c, text: String, r: Rect2, pt: int = 18, color: Color = PAPER, center: bool = false) -> void:
@@ -139,19 +145,19 @@ func _button(c, r: Rect2, title: String, action: String, arg: int = 0, chosen: b
 	return color
 
 func _who() -> String:
-	return "全員" if f.mask == 3 else f.crew[0 if f.mask==1 else 1].name
+	return f.ui.scope()
 
 func _footer() -> String:
 	if page==0:
 		# The scout can look up their partner's next step without first
 		# switching pilots. Name that person even in the team view.
-		for i in ([0,1] if f.mask!=2 else [1,0]):
+		for i in f.crew.size():
 			var advice: String = f.ui.work_hint(i)
 			if advice.is_empty():continue
 			var name: String = f.crew[i].name
 			if not (f.mask & (1<<i)):return "左で"+name+"を選ぶ　｜　"+advice
 			return name+"　｜　"+advice
-	return "左の顔で仕事を頼む人を選ぶ。操作する人は左下か、閉じてから Tab で交代。"
+	return "左の顔で仕事を頼む人を選ぶ。「交代」か Tab で操作する仲間を切替。"
 
 func draw(c: Node2D) -> void:
 	_buttons.clear()
@@ -175,26 +181,20 @@ func draw(c: Node2D) -> void:
 		4: _help(c)
 	c.draw_line(Vector2(168,610),Vector2(1111,610),LINE)
 	_line(c, _footer(), Rect2(168,618,680,45),16,FAINT)
-	_button(c,Rect2(868,620,244,44),"全員で駅へ戻る　›","home")
+	_button(c,Rect2(868,620,244,44),"演習をやり直す" if f.drill else "全員で駅へ戻る　›","home")
 
 func _sidebar(c) -> void:
 	_line(c,"指示する相手",Rect2(168,183,230,34),20,AMBER)
-	for i in 2:
-		var j: Dictionary = f.crew[i]
-		var chosen: bool = (f.mask & (1 << i)) != 0
-		var y := 228 + 104 * i
-		var ink := _button(c,Rect2(168,y,244,94),"","scope",1<<i,chosen)
-		c.draw_circle(Vector2(207,y+31),24,DEEP)
-		c.draw_texture_rect_region(FACES[i].get_frame_texture(&"idle_S",0), Rect2(183,y+7,48,48),Rect2(24,17,48,48))
-		_line(c, j.name, Rect2(240,y+4,100,32),19,ink)
-		_line(c, "✓ 指示" if chosen else "", Rect2(341,y+4,66,32),16,MINT)
-		_line(c, f.ui.crew_label(i), Rect2(240,y+33,164,26),16,PAPER)
-		_line(c, "HP %d"%ceili(j.hp),Rect2(183,y+60,84,29),15, SAND if j.hp<40 else FAINT)
-		_line(c,"バッグ %d / %d"%[j.bag.slots().size(),j.bag.capacity()],Rect2(275,y+60,132,29),15,FAINT)
-	_button(c,Rect2(168,436,244,44),"✓ 全員" if f.mask==3 else "全員を選ぶ","scope",3,f.mask==3)
-	_line(c,"操作する人を交代",Rect2(168,487,240,32),16,FAINT)
-	for i in 2:
-		_button(c,Rect2(168+i*126,524,118,46),f.crew[i].name,"pilot",i,i==f.active)
+	for i in f.crew.size():
+		var j:Dictionary=f.crew[i]
+		var chosen:bool=f.mask & (1<<i)
+		var y:int=222+i*64
+		var ink:=_button(c,Rect2(168,y,153,59),"","scope",1<<i,chosen)
+		_line(c,("✓ " if chosen else "")+j.name+"　HP %d"%ceili(j.hp),Rect2(178,y,153,28),16,ink)
+		_line(c,f.ui.crew_label(i),Rect2(178,y+27,145,26),15,PAPER)
+		_button(c,Rect2(325,y,87,59),"操作中" if i==f.active else "交代","pilot",i,i==f.active)
+	_button(c,Rect2(168,488,244,44),"全員を選ぶ","scope",f.all_mask(),f.mask==f.all_mask())
+	_line(c,"指示先　"+_who(),Rect2(168,538,240,32),16,FAINT)
 
 func _work(c) -> void:
 	_line(c, _who()+" に仕事を頼む",Rect2(460,180,620,36),21,AMBER)
@@ -202,7 +202,7 @@ func _work(c) -> void:
 		var x := 460 + (i%2)*330
 		var y := 226 + floori(i*0.5)*57
 		var on := true
-		for j in 2:
+		for j in f.crew.size():
 			if (f.mask & (1<<j)) and f.crew[j].role != ROLE[i]: on = false
 		var ink := _button(c, Rect2(x,y,321,48),"","role",i,on)
 		_line(c,TASK[i][0],Rect2(x+13,y,122,48),18,ink)
@@ -255,7 +255,7 @@ func _gather(c) -> void:
 		_button(c, Rect2(819,481,292,48),f.item_name(_wanted)+"を集める","goal",0,false,true)
 	else:
 		_line(c,"今は頼めません",Rect2(819,481,292,48),18,SAND,true)
-	_line(c,"場所は見つけた時の記録です。１か所分まとめて運びます。",Rect2(460,542,650,48),17,FAINT)
+	_line(c,"発見済みの全域から探して舟へ入庫。近場だけなら「範囲採取」。",Rect2(460,542,650,48),17,FAINT)
 
 func _gear(c) -> void:
 	_line(c,"舟の材料を使う",Rect2(460,180,220,38),21,AMBER)
@@ -265,21 +265,21 @@ func _gear(c) -> void:
 		c.draw_texture_rect(GameData.item_tex(item),Rect2(x,183,34,34),false)
 		_line(c, "%s %d"%[f.item_name(item),f.stock(item)],Rect2(x+38,182,88,36),17,PAPER)
 		i += 1
-	for j in 2:
-		var y := 229+j*80
+	for j in f.crew.size():
+		var y:int = 220+j*42
 		var person: Dictionary = f.crew[j]
 		var bag = person.bag
 		var cost: Dictionary = bag.cost()
 		var rank: String = ["標準の工具","鉄製ピッケル","澄晶刃"][clampi(f.pick(j),1,3)-1]
 		if f.pick(j)==2 and f.main.workers[j].tools.get("mine",-1)==GameData.Item.ADV_PICK: rank="高性能ピッケル"
 		if f.boots and f.boot_owner==j: rank+="・磯靴"
-		_line(c,"%s　%s"%[person.name,rank],Rect2(461,y,398,31),18,MINT)
+		_line(c,"%s　%s"%[person.name,rank],Rect2(461,y,235,32),15,MINT)
 		var costs: PackedStringArray = []
 		for item in cost:
 			costs.append("%s%d"%[f.item_name(item),cost[item]])
-		_line(c,"バッグ　%d枠　%s"%[bag.capacity(),"最大" if cost.is_empty() else "必要　"+"・".join(costs)],Rect2(461,y+30,402,28),17,PAPER)
+		_line(c,"バッグ　%d枠　%s"%[bag.capacity(),"最大" if cost.is_empty() else "必要　"+"・".join(costs)],Rect2(697,y,260,32),14,PAPER)
 		if not cost.is_empty():
-			_button(c,Rect2(869,y+5,242,46),"バッグを%d枠に広げる"%bag.SIZES[bag.level+1],"upgrade",j)
+			_button(c,Rect2(962,y,148,35),"%d枠に広げる"%bag.SIZES[bag.level+1],"upgrade",j)
 	c.draw_line(Vector2(460,384),Vector2(1110,384),LINE)
 	for m in 2:
 		var y := 402 + 74*m
@@ -296,16 +296,17 @@ func _help(c) -> void:
 	_button(c,Rect2(910,180,201,43),"目印をつける","mark")
 	var rows := [
 		["W A S D","歩くと仕事を中断。「再開」で戻ります"],
-		["左クリック","仲間や物を選ぶ。加入した生き物には同行先を指示"],
-		["右クリック","歩く・採取・攻撃。Ctrl＋右で歩くだけ"],
-		["左ドラッグ／Shift＋右","仲間をまとめて選ぶ　／　次の行動を予約"],
+		["左クリック／Shift","個別選択／追加・解除。追従は次に仲間を選ぶ"],
+		["右クリック","移動・採取・攻撃。Ctrl で移動、Shift で予約"],
+		["左・右ドラッグ","左で複数選択、右で整列して位置維持"],
+		["T 攻撃 ／ R 回復","１体をクリック・複数を左で囲む。G は手動防御"],
 		["E　／　Space","近くを順に調べる・拾う　／　よける"],
-		["M　／　ホイール","地図を見る　／　拡大・縮小"],
+		["範囲採取","中心の資源を選ぶ。同種を採り、満杯で入庫"],
 		["中ボタンをドラッグ","見回す。未探索の場所は歩くまで見えません"],
-		["Q　／　Esc","指示を出す　／　戻る"],
+		["Tab・数字　／　M","操作する仲間を交代　／　地図を開く"],
 	]
 	for i in rows.size():
-		var y := 234+i*45
+		var y := 231+i*40
 		c.draw_rect(Rect2(460,y,193,39),DEEP)
 		_line(c,rows[i][0],Rect2(465,y,183,39),17,MINT,true)
 		_line(c,rows[i][1],Rect2(670,y,440,39),17,PAPER)

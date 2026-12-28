@@ -22,8 +22,9 @@ const Gold = Color("ffd27c")
 const Soft = Color("c2d8d6")
 const Tile = Color("214651")
 const Teal = Color("a8efd9")
-const Names = ["はじまりの街","水輪市ミナモ","港の仲間帳","砂原の三種","アオガミオオカミ"]
+const Names = ["はじまりの街","水輪市ミナモ","港の仲間帳","砂原の三種","アオガミオオカミ","戦闘演習"]
 const Tips = ["", "水車の街を歩く", "黄色目と 4 体のロボット", "ザグラ・ハネリ・トゲラ","風の匂いを追う森の狼"]
+const DRILL = Rect2(368,243,216,64)
 const Areas = [Rect2(0,0,1280,364), Rect2(36,390,288,242), Rect2(342,390,288,242), Rect2(648,390,288,242), Rect2(954,390,288,242)]
 var selected := 0
 var waiting := -1
@@ -71,6 +72,7 @@ func _process(dt: float) -> void:
 		queue_redraw()
 
 func _hit(point: Vector2) -> int:
+	if DRILL.has_point(point):return 5
 	for i in Areas.size():
 		if Areas[i].has_point(point): return i
 	return -1
@@ -79,10 +81,10 @@ func _input(e: InputEvent) -> void:
 	if not is_visible_in_tree() or waiting >= 0: return
 	if e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
-			KEY_1,KEY_2,KEY_3,KEY_4,KEY_5: chosen.emit(e.keycode - KEY_1)
+			KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6: chosen.emit(e.keycode - KEY_1)
 			KEY_ESCAPE: back.emit()
-			KEY_RIGHT,KEY_TAB: selected = (selected+1)%Areas.size()
-			KEY_LEFT: selected = posmod(selected-1,Areas.size())
+			KEY_RIGHT,KEY_TAB: selected = (selected+1)%Names.size()
+			KEY_LEFT: selected = posmod(selected-1,Names.size())
 			KEY_UP: selected = 0
 			KEY_DOWN: selected = 1 if selected==0 else selected
 			KEY_ENTER,KEY_KP_ENTER,KEY_SPACE: chosen.emit(selected)
@@ -149,6 +151,12 @@ func _harbour() -> void:
 	_text("1",78,282,18,Gold if active else Ink)
 	_text("旅に戻る" if 0 in opened else "本編を開く",120,283,23,ink)
 	_text("→",295,283,22,ink)
+	active = selected==5
+	_box(DRILL,Teal if active else Navy,Teal,8,2)
+	_box(Rect2(385,259,31,32),Ink if active else Teal,Color.TRANSPARENT,5)
+	_text("6",395,282,18,Teal if active else Ink)
+	_text("戦闘演習",437,283,23,Ink if active else Cream)
+	_text("→",543,283,22,Ink if active else Cream)
 
 func _crew(rect: Rect2) -> void:
 	draw_rect(rect,Color("f7e5bd"))
@@ -206,7 +214,7 @@ func _draw() -> void:
 		_box(Rect2(37,664,49,31),Navy,Color("638b8a"),5)
 		_text("F1",49,686,17,Gold)
 		_text("旅の入口に戻る",99,687,18,Soft)
-		_text("クリック または 1 ～ 5 で選択",336,686,17,Soft)
+		_text("クリック または 1 ～ 6 で選択",336,686,17,Soft)
 		_text("本編とミナモの所持品・セーブは別々です。",867,686,17,Soft)
 	if waiting >= 0:
 		draw_rect(Rect2(0,0,1280,720),Color("071920aa"))

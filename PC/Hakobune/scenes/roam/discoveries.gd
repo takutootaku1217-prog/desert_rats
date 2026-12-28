@@ -216,7 +216,7 @@ func sort_objects(rows:Array,view:Rect2):
 		if not view.intersects(box):continue
 		var base:=_base(j)
 		var mask:BitMap=masks[0 if j==TREE else j]
-		var candidates:=[f.crew[0].pos,f.crew[1].pos]
+		var candidates:Array=f.crew.map(func(member):return member.pos)
 		for row in rows:
 			if row[0]>base.y or row[0]<box.position.y:continue
 			match row[1]:
@@ -230,7 +230,7 @@ func sort_objects(rows:Array,view:Rect2):
 				var uv:Vector2=(p-Vector2(0,offset)-box.position)/box.size
 				if uv.y>=0. and mask.get_bitv(Vector2i(uv*Vector2(mask.get_size()))):
 					if not occluded.has(j):occluded[j]=[]
-					occluded[j].append(Vector3(snappedf(p.x,4),snappedf(p.y-20,4),.17 if i<2 else .39))
+					occluded[j].append(Vector3(snappedf(p.x,4),snappedf(p.y-20,4),.17 if i<f.crew.size() else .39))
 					break
 		rows.append([base.y,5,j])
 

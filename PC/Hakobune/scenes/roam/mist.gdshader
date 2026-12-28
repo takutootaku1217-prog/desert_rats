@@ -4,6 +4,8 @@ uniform sampler2D survey : filter_linear, repeat_disable;
 uniform vec2 origin;
 uniform vec2 a;
 uniform vec2 b;
+uniform vec2 third;
+uniform vec2 fourth;
 uniform float mag;
 uniform vec4 vista; // centre + inverse radii, authored from the traveller's position
 uniform float daylight;
@@ -12,6 +14,7 @@ void fragment(){
 	vec2 t=floor(p/6.)*6.;
 	float k=texture(survey,p/vec2(12800.,7296.)).r;
 	float d=min(distance(p,a),distance(p,b));
+	d=min(d,min(distance(p,third),distance(p,fourth)));
 	float ripple=sin(t.y*.035+sin(t.x*.012)*2.)*.5+cos(t.x*.023+t.y*.008)*.5;
 	float memory=1.-smoothstep(.04,.66,k+ripple*.055);
 	float edge=smoothstep(299.,403.,d+13.*ripple);

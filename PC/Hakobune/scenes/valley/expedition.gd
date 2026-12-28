@@ -312,7 +312,7 @@ func _deposit_pack(j:Job, same_stop_cargo:=0) -> void:
 		notice("%sが舟の倉庫に%d個まとめて入庫" % [j.label,moved])
 	var next:Spot = bag.waiting
 	bag.waiting=null
-	if next and not returning and health(j)>FieldOperations.RETREAT_HP and resources.has(next) and bag.fits(next.item,next.amount):
+	if next and not returning and health(j)>FieldOperations.RETREAT_HP and resources.has(next) and bag.fits(next.item,1):
 		_collect_at(j,next)
 
 
@@ -328,18 +328,22 @@ func _collect_at(j:Job, s:Spot) -> void:
 
 func _stow(j:Job, s:Spot) -> void:
 	var bag := bag_for(j)
-	if not resources.has(s) or s.hp or not bag.fits(s.item,s.amount): return
-	resources.erase(s)
-	bag.stock.add(s.item,s.amount,Inventory.SOURCE_TRANSFER)
-	if grove:team.stowed(j,s)
-	notice("%sのバッグ　%s ＋%d" % [j.label, item_name(s.item), s.amount],1.8)
-	if OS.is_debug_build(): print("PACK stow ",j.label," ",s.art," +",s.amount," slots=",bag.slots()," warehouse=",warehouse.count(s.item)," t=",clock)
+	if not resources.has(s) or s.hp: return
+	var taken:=mini(s.amount,bag.space_for(s.item))
+	if taken<=0:return
+	if taken==s.amount:resources.erase(s)
+	else:s.amount-=taken
+	bag.stock.add(s.item,taken,Inventory.SOURCE_TRANSFER)
+	if grove:team.stowed(j,s,taken)
+	notice("%sのバッグ　%s ＋%d" % [j.label, item_name(s.item), taken],1.8)
+	if OS.is_debug_build(): print("PACK stow ",j.label," ",s.art," +",taken," slots=",bag.slots()," warehouse=",warehouse.count(s.item)," t=",clock)
 
 
 func _sweep_feet(j:Job) -> void:
 	# Only collect loose items actually reached, never through walls, on
 	# recall, or from another worker's reservation or the ore relay.
 	var bag := bag_for(j)
+	if not team.duties[team.index(j)].is_empty():return
 	if team.leaving(j) or (not team.goal.is_empty() and not direct.manual): return
 	if returning or bag.unloading or j.held or relay.owns(j) or health(j)<=FieldOperations.RETREAT_HP: return
 	for s in resources:
@@ -349,7 +353,7 @@ func _sweep_feet(j:Job) -> void:
 			if relay.site>=0 or (not wind and not tidal and not grove and not paths.cart_allowed(j.actor)): continue
 			# Do not turn a foot crossing into an illegal ore route.
 			if not wind and not tidal and not grove and not j.route.is_empty() and Array(j.route).any(func(p): return not paths.cart_allowed(p)): continue
-		if not bag.fits(s.item,s.amount): continue
+		if not bag.fits(s.item,1): continue
 		var clear := true
 		for step in range(2,ceili(j.actor.distance_to(s.pos)),2):
 			if not paths.open(j.actor.move_toward(s.pos,step)):
@@ -557,6 +561,7 @@ func order(p: Vector2) -> void:
 
 
 func _before_order(j: Job) -> void:
+	team.duties[team.index(j)]={}
 	if grove: hollow.cancel(self,j)
 	team.pending[team.index(j)]=null
 	team.paused[team.index(j)]=false
@@ -624,11 +629,13 @@ func _pick(j: Job) -> void:
 		j.idle()
 		if health(j)<=FieldOperations.RETREAT_HP: return
 		var bag := bag_for(j)
-		if not bag.fits(s.item,s.amount):
+		if not bag.fits(s.item,1):
 			_go_unload(j,s)
 			return
 		_stow(j,s)
-		if grove and hollow.side_worker==team.index(j) and s.item==WOOD:
+		if resources.has(s):
+			_go_unload(j,s)
+		elif grove and hollow.side_worker==team.index(j) and s.item==WOOD:
 			if not _go_unload(j): hollow.cancel(self,j)
 		elif bag.full(): _go_unload(j)
 		return
@@ -712,6 +719,7 @@ func stop() -> void:
 	direct.reset()
 	if returning or busy(controlled) or team.leaving(controlled) or health(controlled)<=FieldOperations.RETREAT_HP: return
 	if grove: hollow.cancel(self,controlled)
+	team.duties[team.index(controlled)]={}
 	if not team.goal.is_empty(): team.paused[team.index(controlled)]=true
 	cancel_pack_trip(controlled)
 	relay.interrupt(controlled)
@@ -801,6 +809,9 @@ func loosen() -> void:
 
 func _notification(what: int) -> void:
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and encounter:
+		team.camera_drag=false
+		pressed=false
+		dragged=false
 		direct.reset()
 		if orchard: orchard.clear_input()
 
@@ -831,6 +842,14 @@ func _input(event: InputEvent) -> void:
 	# and shortcuts (notably F and the lower-left interrupt button).
 	if event is InputEventMouse or event is InputEventKey:
 		get_viewport().set_input_as_handled()
+	if direct.formation_start!=Vector2.INF:
+		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
+			direct.formation_start=Vector2.INF
+			return
+		if event is InputEventMouseButton and not event.pressed and event.button_index==MOUSE_BUTTON_RIGHT:
+			if returning or encounter.menu:direct.formation_start=Vector2.INF
+			else:direct.mouse(event)
+			return
 	if orchard and orchard.handle(event): return
 	if hud.preview_index>=0 and encounter.selected:hud.leave_preview()
 	if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
@@ -845,8 +864,43 @@ func _input(event: InputEvent) -> void:
 			if encounter.selected and encounter.can_fold():
 				zoom(0,SIZE*0.5)
 				return
+	if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE and team.picking!="":
+		team.picking=""
+		return
+	if event is InputEventMouseMotion:
+		if team.camera_drag:
+			follow=false
+			_pan(position+event.relative)
+			return
+		if pressed and (dragged or event.position.distance_to(drag_origin)>6):
+			direct.forget_hold()
+			dragged=true
+			return
 	if event is InputEventMouseButton:
 		var on_ui:bool=encounter.menu or hud.over_ui(event.position)
+		if event.button_index==MOUSE_BUTTON_MIDDLE:
+			team.camera_drag=event.pressed and not on_ui and not returning
+			return
+		if not returning and not on_ui and not event.pressed and event.button_index==MOUSE_BUTTON_LEFT and pressed and not dragged:
+			var index:=team.hit(to_local(event.position))
+			if index>=0:
+				direct.forget_hold()
+				pressed=false
+				team.select(1<<index,event.shift_pressed)
+				return
+		if event.button_index==MOUSE_BUTTON_LEFT and not event.pressed and pressed and dragged:
+			var box:=Rect2(drag_origin,event.position-drag_origin).abs()
+			var bits:=0
+			for i in 2:
+				if box.has_point(to_global(team.who(i).actor-Vector2(0,15))):bits|=1<<i
+			pressed=false
+			dragged=false
+			if bits:team.select(bits,event.shift_pressed)
+			return
+		if not on_ui and not returning and team.picking!="" and event.pressed:
+			if event.button_index==MOUSE_BUTTON_LEFT:team.choose(to_local(event.position))
+			elif event.button_index==MOUSE_BUTTON_RIGHT:team.picking=""
+			return
 		if event.button_index==MOUSE_BUTTON_LEFT:
 			if event.pressed:
 				ui_down=Vector2.INF
@@ -912,7 +966,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_1, KEY_2, KEY_TAB]:
 		var yellow: bool = event.keycode==KEY_1 or (event.keycode==KEY_TAB and controlled==worker)
-		select_crew(0 if yellow else 1)
+		team.select(1 if yellow else 2,false)
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_V:
 		cast.finish.apply(not cast.finish.active)
@@ -1019,7 +1073,7 @@ func _walk(j: Job, delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if closing: return
+	if closing or (main and main.craft_ui.is_open()): return
 	if hud.bag_open() or hud.planning or encounter.menu:
 		if encounter.menu:direct.reset()
 		# The forest portal is a second CanvasItem. During a pause the normal

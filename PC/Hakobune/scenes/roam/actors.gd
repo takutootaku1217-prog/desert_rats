@@ -24,8 +24,11 @@ func setup():
 			if row.has("fx"):fx[row.fx]=load(row.fx)
 		specs.append(clip)
 	for c in f.crew:last.append(c.pos)
+	while specs.size()<f.crew.size():
+		specs.append(specs[specs.size()%2])
+		strides.append(0.)
 func tick(dt:float):
-	for i in 2:
+	for i in f.crew.size():
 		var a=f.crew[i]
 		var d:Vector2=a.pos-last[i]
 		d.y/=specs[i].ground_y_ratio
@@ -44,16 +47,25 @@ func _hero(c:Node2D,i:int):
 	var a:Dictionary=f.crew[i]
 	var p:Vector2=a.pos.round()
 	var what:String="hurt" if a.action=="hit" else a.action
+	var brace:bool=f.tactics.guarding(i)
+	if brace:what="ready"
 	if not specs[i].actions.has(what):what="idle"
 	var cfg:Dictionary=specs[i].actions[what]
 	var h:=Sheets.direction(a.face,0)
 	var anim:StringName=what+"_"+Sheets.DIRECTIONS[h]
-	var n:int=FRAMES[i].get_frame_count(anim)
+	var n:int=FRAMES[i%2].get_frame_count(anim)
 	var step:=clampi(int(floor(a.phase*n)),0,n-1)
 	if what in ["idle","walk"]:
 		step=floori((f.clock if what=="idle" else strides[i])*cfg.fps)%n
-	var cell:Texture2D=FRAMES[i].get_frame_texture(anim,step)
+	var cell:Texture2D=FRAMES[i%2].get_frame_texture(anim,step)
 	var where:=Rect2(p-Vector2(48,66),Vector2(96,96))
+	if brace:
+		var t:float=f.tactics.WINDOW-(f.jobs.state[i].guard_until-f.clock)
+		var sink:=roundf(5.*smoothstep(0.,.16,t))
+		where.position.y+=sink
+		where.size.y-=sink
+		step=clampi(floori(t*cfg.fps),0,n-1)
+		cell=FRAMES[i%2].get_frame_texture(anim,step)
 	if f.mask & (1<<i):
 		_ellipse(c,p,19,8,INK)
 		_ellipse(c,p,18,7,GOLD if i==f.active else MINT)
@@ -62,8 +74,8 @@ func _hero(c:Node2D,i:int):
 	if cart:c.draw_texture_rect(View.CART,Rect2(p+Vector2(8,-30),Vector2(44,44)),false)
 	var k:int=f.jobs.state[i].swing
 	var cut:bool=what=="mine" and k>=0 and k<f.nodes.all.size() and f.nodes.all[k].art in ["maple","oak","fir"]
-	if cut:Hatchet.draw(c,i,h,step,where,cell)
-	else:c.draw_texture_rect(cell,where,false)
+	if cut:Hatchet.draw(c,i%2,h,step,where,cell)
+	else:c.draw_texture_rect(cell,where,false,[Color.WHITE,Color.WHITE,Color("ffacd6"),Color("a1d7ff")][i])
 	if not cut and cfg.has("fx"):
 		c.draw_texture_rect_region(fx[cfg.fx],where,Rect2(Vector2(step,h)*96,Vector2(96,96)))
 	var slots:Array=f.jobs.cargo_pack(i).slots()
@@ -78,12 +90,19 @@ func _beacon(c:Node2D,i:int):
 	var p:Vector2=a.pos.round()
 	var hurt:bool=a.hp<99.95
 	var active:bool=i==f.active
+	# The two original walk cycles are reused. A small numbered tab
+	# distinguishes extra party members even while they swing an axe.
+	if i>=2:
+		var at:=p+Vector2(17,-44)
+		c.draw_rect(Rect2(at-Vector2(9,10),Vector2(18,20)),INK)
+		c.draw_rect(Rect2(at-Vector2(8,9),Vector2(16,18)),Color("ffb9d7") if i==2 else Color("a1d7ff"))
+		c.draw_string(f.font,at+Vector2(-8,5),str(i+1),HORIZONTAL_ALIGNMENT_CENTER,16,14,INK)
 	if not active and not hurt:return
 	var y:=p-Vector2(0,59)
 	# Put the active member on the upper row when both are on one tile.
-	var near:Vector2=f.crew[1-i].pos
-	if active and absf(near.x-p.x)<34. and absf(near.y-p.y)<21. and f.crew[1-i].hp<99.95:
-		y.y=minf(y.y,near.y-79.)
+	for other in f.crew:
+		if active and other!=a and absf(other.pos.x-p.x)<34. and absf(other.pos.y-p.y)<21. and other.hp<99.95:
+			y.y=minf(y.y,other.pos.y-79.)
 	if hurt:
 		c.draw_rect(Rect2(y-Vector2(16,3),Vector2(32,5)),INK)
 		c.draw_rect(Rect2(y-Vector2(15,2),Vector2(roundf(30*a.hp/100.),3)),MINT if a.hp>30 else Color.ORANGE_RED)
@@ -175,7 +194,15 @@ func draw(c:Node2D):
 	if area.has_point(f.BASE):rows.append([f.BASE.y,6,0])
 	if f.clock<f.beacon_time:
 		c.draw_arc(f.click_pos,7+fmod(f.clock*15.,12.),0,TAU,20,GOLD,2.)
-	for i in 2:
+	for i in f.crew.size():
+		var r=f.jobs.state[i]
+		if r.flash>f.clock:c.draw_line(f.crew[i].pos-Vector2(0,22),r.shot-Vector2(0,12),GOLD,2.)
+		if f.mask & (1<<i) and r.job.get("type") in ["move","stay"] and not r.hold and f.crew[i].pos.distance_to(r.job.to)>5.:
+			var q:Vector2=r.job.to
+			c.draw_dashed_line(f.crew[i].pos,q,Color("8ff5d899"),1.5,7.)
+			c.draw_circle(q,10,INK,false,4.)
+			c.draw_circle(q,10,MINT,false,2.)
+			c.draw_circle(q,3,GOLD)
 		if area.has_point(f.crew[i].pos):rows.append([f.crew[i].pos.y,1,i])
 	for k in f.nodes.nearby(area):
 		var n=f.nodes.all[k]
@@ -202,5 +229,5 @@ func draw(c:Node2D):
 			4:_box(c,j)
 			5:f.scenery.paint_object(c,j)
 	f.cues.foreground(c)
-	for i in 2:
+	for i in f.crew.size():
 		if area.has_point(f.crew[i].pos):_beacon(c,i)

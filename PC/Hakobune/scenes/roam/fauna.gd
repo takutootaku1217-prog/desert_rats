@@ -79,6 +79,13 @@ func _spawn(kind:String,p:Vector2,leader:int=-1, fixed:=false)->int:
 		"lane":null,"power_index":0,"pulse":0,"radius":0.,"path":PackedVector2Array(),"path_at":0.}
 	# No extra RNG calls in population generation. Old saves refer to
 	# these exact slot numbers and all subsequent traits use the same draw.
+	# Per-animal tuning, derived without consuming a population RNG draw.
+	# Keep the observation bug and warning-only goats non-aggressive.
+	var special:=kind in ["goat","neck","glider"]
+	m.aggressive=(kind=="bug" and k!=0 and temper=="執念深い") or (kind=="goat" and temper=="一撃離脱")
+	m.sense={"bug":124.,"goat":92.,"neck":109.,"glider":168.,"hare":82.}.get(kind,172.)
+	m.pursuit=242. if special else 305.
+	m.leash=(368. if special else 495.) if temper=="執念深い" else (240. if special else 315.)
 	m.studied=false
 	m.study=0.
 	m.print_at=p
@@ -157,7 +164,7 @@ func setup(data:Dictionary,restore_pass:=Callable())->void:
 			m.bond=clampi(int(a[5]),0,100)
 			m.feeds=int(a[6])
 			m.bonus=int(a[7])
-			m.owner=clampi(int(a[8]),-1,1)
+			m.owner=clampi(int(a[8]),-1,f.crew.size()-1)
 			m.hunger=minf(1.,float(a[9])/1000.0+away*.005)
 			m.cool=maxf(0.,float(a[10])/1000.-away)
 			m.facing=posmod(int(a[11]),8)
@@ -182,7 +189,7 @@ func setup(data:Dictionary,restore_pass:=Callable())->void:
 	# boarding, before the first frame or any of the wildlife sweeps.
 	Encounter.arrive(self)
 	if data.has("state"):rng.state=int(data.state)
-	for i in 2:previous[i]=f.crew[i].pos
+	previous=f.crew.map(func(member):return member.pos)
 
 func save_data()->Dictionary:
 	var out := []
@@ -408,10 +415,15 @@ func _idle(m:Dictionary)->void:
 
 func _react(m:Dictionary,i:int,d:float)->void:
 	if m.cool>0 or m.target>=0 or m.state in BATTLE or m.state in ["react","feed","stun","home","flee","alert","alarm","startle"]:return
-	if d>172 or f.returning or f.crew[i].hp<=0:return
+	if d>m.sense or f.returning or f.crew[i].hp<=0 or m.get("friendly",false) or m.get("npc",false):return
 	var p:Vector2=f.crew[i].pos
 	if not ecology.clear(f,m.pos,p):return
-	if m.kind=="hare" and d<82:
+	if m.aggressive:
+		if m.prey>=0:ecology.release(self,m)
+		_face(m,m.pos.direction_to(p))
+		m.watch=i
+		_change(m,"alert",1.15 if m.kind=="goat" else .92)
+	elif m.kind=="hare":
 		_alarm(m,p)
 		_flee(m,p)
 	elif m.kind in ["neck","glider"]:
@@ -419,7 +431,7 @@ func _react(m:Dictionary,i:int,d:float)->void:
 		_face(m,m.pos.direction_to(p))
 		m.watch=i
 		_change(m,"alert",1.1 if m.kind=="neck" else .86)
-	elif (m.kind=="bug" and m.id!=0 and d<124 and (m.temper=="執念深い" or m.hunger>.69 or d<60)) or (m.kind=="goat" and d<92):
+	elif (m.kind=="bug" and m.id!=0 and (m.hunger>.69 or d<60)) or (m.kind=="goat" and m.temper=="威嚇好き"):
 		# A warning is not yet an attack order, so neutral escorts need
 		# not break ranks. Stepping back here entirely avoids combat.
 		_face(m,m.pos.direction_to(p))
@@ -433,10 +445,8 @@ func _animal(m:Dictionary,dt:float)->void:
 	if m.timer>=m.duration:
 		if m.state=="alert":
 			var actor:Dictionary=f.crew[m.watch]
-			var reach:=101. if m.kind=="goat" else 133.
-			if m.kind=="glider":reach=183.
-			if m.kind=="neck":reach=121.
-			if m.temper=="威嚇好き" or f.returning or actor.hp<=0 or actor.pos.distance_to(m.pos)>reach or not ecology.clear(f,m.pos,actor.pos):
+			var reach:float=minf(m.pursuit,m.sense+(15. if m.kind=="glider" else 9.))
+			if (not m.aggressive and m.temper=="威嚇好き") or f.returning or actor.hp<=0 or actor.pos.distance_to(m.pos)>reach or not ecology.clear(f,m.pos,actor.pos):
 				_change(m,"sense",1.6)
 				m.cool=4.
 			else:
@@ -516,13 +526,14 @@ func _sweep()->void:
 	awake.clear()
 	for m in all:
 		if m.dead:continue
-		var d2:float=minf(m.pos.distance_squared_to(f.crew[0].pos),m.pos.distance_squared_to(f.crew[1].pos))
+		var d2:=INF
+		for member in f.crew:d2=minf(d2,m.pos.distance_squared_to(member.pos))
 		# First encounters belong to the live sight checks below. Known
 		# animals on older saves only earn a district when re-sighted.
 		if m.known and not m.tamed and d2<=370.*370. and f.visible_at(m.pos):
 			notebook.note(m,f.terrain.area(m.pos))
 		if m.hunter>=0 and all[m.hunter].prey!=m.id:m.hunter=-1
-		if m.tamed or m.target>=0 or m.id==protected or m.prey>=0 or m.hunter>=0 or d2<=550.*550.:
+		if m.tamed or m.target>=0 or m.id==protected or m.prey>=0 or m.hunter>=0 or d2<=maxf(550.*550.,m.sense*m.sense):
 			awake.append(m.id)
 			m.far_at=f.elapsed
 		elif m.ready and f.elapsed-m.far_at>10.:
@@ -553,11 +564,13 @@ func tick(dt:float)->void:
 			_friend(m,dt)
 			continue
 		var i:=0
-		var d:float=m.pos.distance_to(f.crew[0].pos)
-		var e:float=m.pos.distance_to(f.crew[1].pos)
-		if d>e:
-			d=e
-			i=1
+		var d:=INF
+		for j in f.crew.size():
+			if f.crew[j].hp<=0:continue
+			var distance:float=m.pos.distance_to(f.crew[j].pos)
+			if distance<d:
+				d=distance
+				i=j
 		if not m.known and f.visible_at(m.pos):
 			m.known=true
 			notebook.note(m,f.terrain.area(m.pos))
@@ -586,10 +599,11 @@ func tick(dt:float)->void:
 		if m.state in BATTLE or m.state=="stun" or m.target>=0:
 			_fight(m,dt)
 			continue
-		if m.kind in ["bug","glider"] and m.id!=0 and (d>58 or m.prey>=0 or m.state=="eat") and _hunt(m,dt):continue
+		if m.get("friendly",false) or m.get("npc",false):continue
+		if m.kind in ["bug","glider"] and m.id!=0 and not (m.aggressive and d<=m.sense) and (d>58 or m.prey>=0 or m.state=="eat") and _hunt(m,dt):continue
 		_react(m,i,d)
 		if m.target<0:_animal(m,dt)
-	for i in 2:previous[i]=f.crew[i].pos
+	for i in f.crew.size():previous[i]=f.crew[i].pos
 
 # Reuse the valley's fixed lane and swept first-contact test.
 func open(p:Vector2)->bool:
@@ -618,7 +632,7 @@ func _warn(m:Dictionary,p:Vector2)->void:
 	if OS.is_debug_build():print("ROAM warn ",m.id," ",m.name," ",m.temper," hp=",m.hp," t=",snappedf(f.clock,.01))
 
 func _splash(m:Dictionary)->void:
-	for i in 2:
+	for i in f.crew.size():
 		var p:Vector2=f.crew[i].pos
 		if p.distance_to(m.dest)>m.radius or f.jobs.intangible(i) or not f.terrain.melee_clear(m.pos,p):continue
 		var damage:=6.0
@@ -647,11 +661,10 @@ func _fight(m:Dictionary,dt:float)->void:
 		"warn":
 			var when:float=m.duration-.51
 			if m.timer>=when and m.timer-dt<when:
-				for i in 2:
+				for i in f.crew.size():
 					var r:Vector2=f.crew[i].pos
-					if f.crew[i].policy not in ["中立","護衛","無抵抗","逃げろ"]:continue
 					if (m.lane.threatens(r) if m.kind=="bug" else m.dest.distance_to(r)<36.) and f.terrain.melee_clear(m.pos,r):
-						f.jobs.dodge(i)
+						f.tactics.respond(i,m)
 			if m.timer+0.000001>=m.duration:
 				if m.kind=="bug":
 					_change(m,"rush",1.)
@@ -661,7 +674,7 @@ func _fight(m:Dictionary,dt:float)->void:
 					_change(m,"thrust",.5)
 		"rush":
 			var bodies:Dictionary={}
-			for i in 2:
+			for i in f.crew.size():
 				var body:Vector2=f.crew[i].pos
 				if m.pos.distance_squared_to(body)>54.*54. or f.jobs.intangible(i):continue
 				if f.terrain.melee_clear(m.pos,body):bodies[str(i)]=[previous[i],body]
@@ -685,6 +698,11 @@ func _fight(m:Dictionary,dt:float)->void:
 				_splash(m)
 				_change(m,"stun",.72)
 		"windup":
+			var cue:=maxf(.01,m.duration-.34)
+			if m.timer>=cue and m.timer-dt<cue:
+				for i in f.crew.size():
+					var point:Vector2=f.crew[i].pos
+					if point.distance_to(m.dest)<=m.radius and f.terrain.melee_clear(m.pos,point):f.tactics.respond(i,m,true)
 			if m.timer>=m.duration:
 				_splash(m)
 				_change(m,"pulse",.34)
@@ -699,7 +717,7 @@ func _fight(m:Dictionary,dt:float)->void:
 			else:_change(m,"chase",3.5)
 		_:
 			var d:float=p.distance_to(m.pos)
-			if f.returning or f.crew[m.target].hp<=0 or d>305 or p.distance_to(m.home)>(495 if m.temper=="執念深い" else 315) or m.timer>3.5 or not f.terrain.melee_clear(m.pos,p):
+			if f.returning or f.crew[m.target].hp<=0 or d>m.pursuit or p.distance_to(m.home)>m.leash or m.timer>3.5 or not f.terrain.melee_clear(m.pos,p):
 				_withdraw(m)
 			elif d<=(132 if m.kind=="bug" else 67):
 				_warn(m,p)
@@ -724,14 +742,14 @@ func _recoil(m:Dictionary,source:Vector2)->void:
 
 func strike(k:int,i:int)->void:
 	var m:Dictionary=all[k]
-	if m.dead or m.tamed or protects(k,i) or m.pos.distance_to(f.crew[i].pos)>44:return
-	if not f.terrain.melee_clear(f.crew[i].pos,m.pos):return
+	if not f.jobs._valid_mob(k) or protects(k,i) or not f.jobs.can_strike(i,m.pos):return
 	if m.prey>=0:ecology.release(self,m)
 	if "cues" in f:f.cues.mix.play("swipe",f.screen(m.pos),-11.)
-	m.hp=maxf(0,m.hp-Tame.STRIKE)
+	var hit:float=Tame.STRIKE*f.main.workers[i].weapon_mult()
+	m.hp=maxf(0,m.hp-hit)
 	if OS.is_debug_build():print("ROAM hit ",k," hp=",m.hp," bond=",m.bond," t=",snappedf(f.clock,.01))
 	m.hurt=.21
-	m.damage=Tame.STRIKE
+	m.damage=hit
 	if m.hp<=0:
 		_lost(m)
 		f.nodes.drop(m.pos,I.MEAT,2 if m.kind=="boar" else 1)
@@ -741,6 +759,10 @@ func strike(k:int,i:int)->void:
 		print("ROAM defeated ",k," ",m.name," t=",snappedf(f.clock,.01))
 		return
 	if m.kind in ["goat","glider","neck","boar"]:_recoil(m,f.crew[i].pos)
+	# A defender can draw an approaching enemy off a worker. Never redirect
+	# a telegraphed lane or an attack that has already committed.
+	if m.state=="chase" and m.target>=0 and f.jobs.formation_role(i)=="防御":
+		m.target=i
 	if m.state in BATTLE or m.state=="stun" or m.target>=0:return
 	if m.kind in ["hare","neck"] or m.temper=="臆病":
 		_flee(m,f.crew[i].pos)
@@ -812,7 +834,8 @@ func explain(k:int)->String:
 	if m.state in BATTLE or m.target>=0 or m.bond or m.hp<m.max_hp:
 		return m.trait+"　"+LABEL.get(m.state,"警戒")
 	if not m.studied:
-		var d:float=minf(m.pos.distance_to(f.crew[0].pos),m.pos.distance_to(f.crew[1].pos))
+		var d:=INF
+		for member in f.crew:d=minf(d,m.pos.distance_to(member.pos))
 		if d<105.:return "少し離れると観察できる"
 		return "%s　観察 %d％"%[LABEL.get(m.state,"休息"),floori(m.study*100/STUDY_SECONDS)]
 	if m.kind=="bug":return "%s　谷で同行・採掘＋%d"%[m.trait,_strength(m)] if m.seam else "好物は食料　谷で一緒に採掘"
@@ -934,7 +957,7 @@ func _escort_name(m:Dictionary)->String:
 	return "操作中の人" if m.escort==-1 else f.crew[m.escort].name
 
 func assign(k:int,who:int)->bool:
-	if k<0 or k>=all.size() or who not in [-1,0,1] or f.returning:return false
+	if k<0 or k>=all.size() or who < -1 or who>=f.crew.size() or f.returning:return false
 	var m:Dictionary=all[k]
 	if m.dead or not m.tamed or not f.visible_at(m.pos):return false
 	m.escort=who

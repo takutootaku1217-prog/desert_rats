@@ -25,6 +25,8 @@ var terrain=preload("terrain.gd").new(self)
 var nodes=preload("forage.gd").new(self)
 var wild=preload("fauna.gd").new(self)
 var jobs=preload("crew_orders.gd").new(self)
+var tactics=preload("tactics.gd").new(self)
+var drill
 var scenery=preload("discoveries.gd").new(self)
 var panel=preload("panel.gd").new(self)
 var fog=preload("chart.gd").new(self)
@@ -42,7 +44,8 @@ var landed_total:=0
 var work_seconds:=0.
 var places:Dictionary={}
 var pin:=Vector2(-1,-1)
-var trips:=[0,0]
+var trips:=[]
+var pending:=""
 var active:=0
 var mask:=1
 var mode:=0
@@ -103,14 +106,20 @@ func prepare(game):
 	veil=v.get("veil",false)
 	wheels=v.get("wind",{}).get("wheels",false)
 	creel=main.storage.count_of(I.THORN_CREEL)>0
-	for i in 2:
+	for i in mini(4,game.workers.size()):
+		trips.append(0)
 		var bag=Pack.new()
-		if v.has("packs"):bag.restore(v.packs[i])
+		if i<2 and v.has("packs"):bag.restore(v.packs[i])
+		if i>=2 and start_state.get("extra_packs",[]).size()>i-2:
+			bag.restore(start_state.extra_packs[i-2])
 		var who=game.workers[i]
-		crew.append({"pos":BASE+Vector2(-14+42*i,24+8*i),"name":who.char_name,"face":Vector2.DOWN,
-			"action":"idle","phase":0.,"hp":float(who.hp),"bag":bag,"policy":"中立","role":"待機","status":"待機"})
+		var policy:="中立"
+		var saved:Array=start_state.get("policies",[])
+		if i<saved.size() and saved[i].name==who.char_name:policy=saved[i].policy
+		crew.append({"pos":BASE+Vector2(-14+46*(i%2),24+46*floori(i/2.)),"name":who.char_name,"face":Vector2.DOWN,
+			"action":"idle","phase":0.,"hp":float(who.hp),"bag":bag,"policy":policy,"role":"待機","status":"待機"})
 	for b in start_state.get("boxes",[]):
-		var bag=Pack.new()
+		var bag=Pack.new(GatherDB.CARRY_MAX)
 		bag.restore(b.bag)
 		boxes.append({"pos":b.pos,"bag":bag})
 	places=start_state.get("places",{})
@@ -120,20 +129,20 @@ func prepare(game):
 func _ready():
 	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	var t:=Time.get_ticks_msec()
+	jobs.setup({})
 	terrain.setup(start_state.get("land",{}))
 	fog.setup(start_state.get("map",""))
 	nodes.setup(start_state.get("nodes",{}))
 	scenery.setup(start_state.get("landmarks",{}))
 	terrain.stock_outposts()
 	wild.setup(start_state.get("wild",{}),scenery.find_cut)
-	jobs.setup({})
 	cues.setup()
 	display.setup()
 	hud=Node2D.new()
 	add_child(hud)
 	hud.draw.connect(func():ui.draw(hud))
-	for i in 2:
-		if crew[i].bag.total()>0 and crew[i].pos.distance_to(BASE)<48:deposit(i)
+	for i in crew.size():
+		if crew[i].bag.total()>0:deposit(i)
 	landed_on_entry=landed_total
 	print("RANGE enter ms=",Time.get_ticks_msec()-t," seed=",seed_value," tiles=",fog.total," spots=",nodes.all.size()," fauna=",wild.all.size()," pick=",pick(0)," cargo=",warehouse.count(I.IRON_ORE)," bridges=",terrain.built," boxes=",boxes.size())
 	start_state.clear()
@@ -162,7 +171,7 @@ func pay(cost:Dictionary)->bool:
 	return main.storage.take_set(cost)
 func item_name(k:int)->String:return GameData.ITEM_NAMES[k]
 func pick(i:int)->int:
-	return (3 if tip else 2) if i>=0 and i<2 and main.workers[i].tools.get("mine",-1) in [I.PICKAXE,I.ADV_PICK] else 1
+	return (3 if tip else 2) if i>=0 and i<crew.size() and main.workers[i].tools.get("mine",-1) in [I.PICKAXE,I.ADV_PICK] else 1
 func notice(s:String,seconds:float=3.0):
 	headline=s
 	until=clock+seconds
@@ -215,7 +224,7 @@ func nearest_box(p:Vector2)->int:
 
 func deposit(i:int, cargo:Pack=null)->bool:
 	var c:Dictionary=crew[i]
-	if c.pos.distance_to(BASE)>48:return false
+	if clock>0. and c.pos.distance_to(BASE)>48:return false
 	var bag:Pack=c.bag if cargo==null else cargo
 	var changes:PackedStringArray=[]
 	for item in bag.stock.counts.keys():
@@ -282,7 +291,7 @@ func build_box()->bool:
 	if not hint.begins_with("ここに") or not pay(BOX_COST):
 		notice(hint)
 		return false
-	boxes.append({"pos":crew[active].pos.round(),"bag":Pack.new()})
+	boxes.append({"pos":crew[active].pos.round(),"bag":Pack.new(GatherDB.CARRY_MAX)})
 	notice("箱を置いた　Q で荷車か手運びを選ぼう")
 	print("RANGE box ",boxes.back().pos)
 	return true
@@ -298,9 +307,16 @@ func build_bridge()->bool:
 	notice("開通！　荷車も通れるようになりました")
 	return true
 
+func all_mask()->int:
+	var result:=0
+	for i in crew.size():
+		if crew[i].hp>jobs.RETREAT and not jobs.state[i].resting:result|=1<<i
+	return result
+
 func set_mask(m:int):
 	if mask!=m:selected=""
-	mask=m if m in [1,2,3] else 1<<active
+	mask=m & ((1<<crew.size())-1)
+	pending=""
 
 func set_active(i:int):
 	active=i
@@ -314,10 +330,15 @@ func hurt(i:int,amount:float,source:Vector2):
 	var c:Dictionary=crew[i]
 	if c.hp<=0 or c.pos.distance_to(BASE)<70:return
 	var before:=ceili(c.hp)
+	var raw:=amount
+	amount=tactics.receive(i,amount)
 	jobs.hurt(i,amount,source)
+	if drill and amount>0:drill.hit(i,raw,amount)
 	cues.hit(i,source,amount)
 	if c.hp<=jobs.RETREAT:return
-	if amount<=0:
+	if amount<raw:
+		notice("%s が防御　被害 %.1f → %.1f"%[c.name,raw,amount],1.8)
+	elif amount<=0:
 		notice(c.name+" が鼻で押された　けがはありません",1.8)
 	else:
 		notice("%s が攻撃を受けた　体力 %d → %d　危ない時は舟へ"%[c.name,before,ceili(c.hp)],2.2)
@@ -327,14 +348,19 @@ func mark():
 	notice("目印を地図に残しました")
 
 func go_base():
+	if drill:
+		menu=""
+		notice("演習は F1 で旅の入口へ戻れます")
+		return
 	menu=""
 	selected=""
 	returning=true
+	pending=""
 	button=0
 	drag=false
 	tracking=true
 	jobs.pause_for_recall()
-	notice("２人で戻ります。舟に着いたら駅へ帰ります")
+	notice("全員で戻ります。舟に着いたら駅へ帰ります")
 	print("RANGE recall ",clock)
 
 func cancel_recall():
@@ -344,7 +370,7 @@ func cancel_recall():
 	notice("帰還を中止　前の仕事は「再開」で続けられます")
 
 func _leave():
-	for i in 2:
+	for i in crew.size():
 		deposit(i)
 		main.workers[i].hp=clampf(crew[i].hp,1,100)
 	if not Record.commit(self):
@@ -359,11 +385,11 @@ func _leave():
 	returned.emit(ui.return_receipt(delivery))
 
 func _process(delta:float):
-	if closing:return
+	if closing or main.craft_ui.is_open():return
 	var t:=Time.get_ticks_usec()
 	mouse=get_viewport().get_mouse_position()
 	var dt:=minf(.18,delta)
-	if menu.is_empty():
+	if menu.is_empty() and (not drill or not drill.paused):
 		var v:=Vector2(int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A)),int(Input.is_physical_key_pressed(KEY_S))-int(Input.is_physical_key_pressed(KEY_W))).normalized() if not returning else Vector2.ZERO
 		if v!=Vector2.ZERO:tracking=true
 		var left:=dt
@@ -375,10 +401,10 @@ func _process(delta:float):
 			terrain.tick(sub)
 			nodes.tick(sub)
 			wild.tick(sub)
-			for i in 2:jobs.control(i,v if i==active else Vector2.ZERO,sub)
+			for i in crew.size():jobs.control(i,v if i==active else Vector2.ZERO,sub)
 			jobs.tick(sub)
 			if jobs.supply_step and not returning:work_seconds+=sub
-		if tracking:
+		if tracking and not drag:
 			var actor:Vector2=crew[active].pos
 			var look:=actor
 			if not scenery.inside() and actor.y>=4860.:
@@ -409,6 +435,11 @@ func _process(delta:float):
 		# Pause holds the world transform and the last draw list. UI still
 		# redraws on hover; live terrain and actors resume on the first tick.
 		queue_redraw()
+	elif drill and drill.paused and menu.is_empty():
+		var hit:=hit_test(mouse) if ui.at(mouse)=="" else ["",-1]
+		hover=hit[0]
+		hover_id=hit[1]
+		queue_redraw()
 	hud.queue_redraw()
 	perf_count+=1
 	perf_time+=Time.get_ticks_usec()-t
@@ -427,10 +458,16 @@ func _draw():
 	scenery.draw(self)
 	display.draw(self)
 
-func hit_test(s:Vector2)->Array:
+func hit_test(s:Vector2,order:=false)->Array:
 	var p:=world(s)
-	for i in 2:
-		if Rect2(crew[i].pos-Vector2(17,45),Vector2(34,50)).has_point(p):return ["crew",i]
+	# A left click selects the frontmost friendly. Attack and harvest
+	# commands can still reach a target whose feet overlap a friendly.
+	if not order:
+		var friend:=-1
+		for i in crew.size():
+			if not Rect2(crew[i].pos-Vector2(17,45),Vector2(34,50)).has_point(p):continue
+			if friend<0 or crew[i].pos.y>crew[friend].pos.y:friend=i
+		if friend>=0:return ["crew",friend]
 	# Keep the nose of a browsing animal tappable. Select the foreground
 	# silhouette when two bodies overlap, without enlarging the whole herd.
 	var front:=-1
@@ -517,10 +554,27 @@ func underfoot_food(m:Dictionary,s:Vector2)->int:
 	return k if (at/Vector2(18,10)).length_squared()<=1. else -1
 
 func select(s:Vector2,quick:bool,more:bool):
-	var hit:=hit_test(s)
+	var hit:=hit_test(s,quick or pending in ["area","attack"])
+	if pending!="":
+		if quick:pending=""
+		elif pending=="attack" and hit[0]=="mob":
+			jobs.attack(mask,hit[1],more)
+			pending=""
+		elif pending=="aid" and hit[0]=="crew":
+			tactics.aid(mask,1<<hit[1])
+		elif pending in ["follow","guard"] and hit[0]=="crew":
+			jobs.follow(mask,hit[1],"護衛" if pending=="guard" else "追従")
+			pending=""
+		elif pending=="area" and hit[0]=="node":
+			jobs.gather(mask,hit[1],2)
+			pending=""
+		return
 	if hit[0]=="crew" and not quick:
 		set_mask(mask ^ (1<<hit[1]) if more else 1<<hit[1])
 		selected=""
+		return
+	if quick and mask==0:
+		notice("仲間を選んでください")
 		return
 	if quick and (hit[0]=="" or hit[0]=="crew"):
 		walk_to(world(s),more)
@@ -549,6 +603,7 @@ func select(s:Vector2,quick:bool,more:bool):
 	print("RANGE select ",selected," ",target," order=",quick," t=",snappedf(clock,.01))
 
 func execute(more:=false):
+	if mask==0:return
 	match selected:
 		"gate":take_pass(more)
 		"node":
@@ -633,6 +688,12 @@ func interact():
 func zoom_view(direction:float):
 	zoom=clampf(zoom*pow(1.2,direction),.73,2.)
 func _key(k:int):
+	if drill and drill.key(k):return
+	if k==KEY_ESCAPE and menu=="" and (pending!="" or drag):
+		button=0
+		drag=false
+		pending=""
+		return
 	if menu=="fieldbook" and k in [KEY_ESCAPE,KEY_M]:
 		menu="chart" if k==KEY_ESCAPE else ""
 		button=0
@@ -650,19 +711,35 @@ func _key(k:int):
 		if k==KEY_Q:ui.act("cancel_back")
 		return
 	match k:
-		KEY_Q:panel.show(0)
-		KEY_M:menu="chart"
-		KEY_TAB:set_active(1-active)
-		KEY_E:interact()
+		KEY_G:ui.act("brace")
+		KEY_R:ui.act("aid")
+		KEY_T:ui.act("attack")
+		KEY_Q:ui.act("orders")
+		KEY_M:
+			pending=""
+			menu="chart"
+		KEY_TAB:set_active((active+1)%crew.size())
+		KEY_E:
+			pending=""
+			interact()
 		KEY_SPACE:jobs.dodge(active)
-		KEY_1,KEY_2:set_active(k-KEY_1)
+		KEY_1,KEY_2,KEY_3,KEY_4:
+			if k-KEY_1<crew.size():set_active(k-KEY_1)
 		KEY_F:ui.act("feed")
-		KEY_V:panel.show(3)
+		KEY_V:ui.act("equip")
 		KEY_HOME:tracking=true
 
 func open_craft() -> void:
-	if main and not closing and not returning and active>=0 and active<crew.size():
-		main.craft_ui.open_field(self, active, crew[active].bag)
+	if drill:return
+	if main and not closing and not returning and menu=="":
+		var member:int=ui._feeder()
+		main.craft_ui.open_field(self,member,crew[member].bag)
+
+func _notification(what:int):
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT:
+		button=0
+		drag=false
+		down_hit=""
 
 func _input(event:InputEvent):
 	if closing or not hud:return
@@ -681,7 +758,7 @@ func _input(event:InputEvent):
 	elif event is InputEventMouseButton:
 		mouse=event.position
 		if event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
-			if event.pressed and menu=="" and ui.at(mouse)=="":zoom_view(1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1)
+			if event.pressed and menu=="" and not drag and ui.at(mouse)=="":zoom_view(1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1)
 		elif event.pressed:
 			cursor_from=mouse
 			button=event.button_index
@@ -693,25 +770,30 @@ func _input(event:InputEvent):
 			if menu!="":
 				if event.button_index==MOUSE_BUTTON_RIGHT:menu=""
 				elif event.button_index==MOUSE_BUTTON_LEFT and cursor_from.distance_to(mouse)<9 and down_hit==region:
-					if menu=="orders":panel.click(mouse)
+					if menu=="orders":panel.click(mouse,event.shift_pressed)
 					elif region=="map":
 						var p:Vector2=ui.chart_view.position+(mouse-ui.MAP.position)/ui.MAP.size*ui.chart_view.size
 						if discovered(p):
 							if event.shift_pressed:pin=p
 							else:focus(p)
 							menu=""
-					else:ui.act(region)
-			elif drag:
-				if event.button_index==MOUSE_BUTTON_LEFT:
+					else:ui.act(region,event.shift_pressed)
+			elif drag and not returning:
+				if event.button_index==MOUSE_BUTTON_RIGHT:
+					if pending!="":pending=""
+					elif region.is_empty():tactics.line(world(cursor_from),world(mouse),true)
+				elif event.button_index==MOUSE_BUTTON_LEFT:
 					var r:=Rect2(cursor_from,mouse-cursor_from).abs()
 					var found:=0
-					for i in 2:
+					for i in crew.size():
 						if r.has_point(screen(crew[i].pos-Vector2(0,16))):found|=1<<i
-					if found:set_mask(mask|found if event.shift_pressed else found)
+					if pending=="attack":tactics.priority(r)
+					elif pending=="aid" and found:tactics.aid(mask,found)
+					elif found and pending=="":set_mask(mask^found if event.shift_pressed else found)
 			elif not down_hit.is_empty() or not region.is_empty():
-				if region==down_hit and event.button_index==MOUSE_BUTTON_LEFT:ui.act(region)
+				if region==down_hit and event.button_index==MOUSE_BUTTON_LEFT:ui.act(region,event.shift_pressed)
 			elif not returning and event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
-				if event.button_index==MOUSE_BUTTON_RIGHT and event.ctrl_pressed:
+				if event.button_index==MOUSE_BUTTON_RIGHT and event.ctrl_pressed and pending=="":
 					walk_to(world(mouse),event.shift_pressed)
 				else:
 					select(mouse,event.button_index==MOUSE_BUTTON_RIGHT,event.shift_pressed)
