@@ -300,3 +300,14 @@ func _link_album() -> void:
 	var book=preload("res://minamo_cast/dock.gd").new()
 	host.add_child(book)
 	book.connect_port(self,host)
+	# Only the PC deck owns a Minamo room. Standalone scenes keep their
+	# original street, and a book, transaction or save dialog blocks travel.
+	var deck:=get_tree().current_scene
+	if deck and deck.has_method("visit_minamo"):
+		var visit:=TownUI.Sign.button("ミナモを歩く","map",func():
+			if not book.page and book.allowed():deck.visit_minamo()
+		,"sea",17)
+		visit.name="VisitMinamo"
+		visit.focus_mode=Control.FOCUS_NONE
+		visit.tooltip_text="本編を一時停止して水輪市へ。ミナモの所持品と記録は別です。"
+		TownUI.Sign.put(host._facilities,visit,Rect2(423,82,183,47))

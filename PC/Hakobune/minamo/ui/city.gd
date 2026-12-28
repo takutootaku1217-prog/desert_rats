@@ -1,5 +1,6 @@
 extends "res://minamo/ui/style.gd"
 ## Navigation artwork and shared state for the one-room-at-a-time town.
+signal voyage_requested
 const Plate=preload("res://minamo/map/day.gd")
 const Folk=preload("res://minamo/map/residents.gd")
 const C=preload("res://minamo/rules/config.gd")
@@ -238,6 +239,8 @@ func street_controls():
 	img("mill",Vector2(50,43),39.)
 	tx(TITLE.water,area(79,16,155,51),23,PEARL,-1,BOOK,true)
 	blip("to:chart",head,"地図から直接入店  M",PackedVector2Array(),false)
+	if voyage_requested.has_connections() and not precision and overlay=="":
+		button("voyage","本編に戻る",area(18,77,159,46),"sea","cabin",19,"中断した旅を再開。ミナモの所持品と記録は別です。")
 	var when=area(263,17,162,52)
 	var info=area(1070,16,128,52)
 	board(when,Color("102c34f5"),BRASS,9)

@@ -292,6 +292,9 @@ func mark_destination(pos:Vector2):
 	reflow()
 func action(id:String):
 	if id=="":return
+	if id=="voyage" and here=="water" and overlay=="":
+		voyage_requested.emit()
+		return
 	clicks+=1
 	var args=id.split(":")
 	var key=args[0]

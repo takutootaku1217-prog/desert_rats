@@ -114,6 +114,13 @@ func _enter(index: int) -> void:
 		for player in r.streams:
 			if is_instance_valid(player): player.stream_paused = false
 		r.streams.clear()
+	# Both routes use the same live voyage. Never start a fresh game when
+	# returning from the walkable district, even after an F1 detour.
+	if index == 1 and rooms.has(0):
+		var town = rooms[1].actor
+		if not town.voyage_requested.is_connected(leave.bind(0)):
+			town.voyage_requested.connect(leave.bind(0))
+		town.queue_redraw()
 	current = index
 	last = index
 	menu.hide()
@@ -134,12 +141,15 @@ func _suspend(n: Node, room: Dictionary) -> void:
 	for child in n.get_children():
 		_suspend(child, room)
 
-func leave() -> void:
+func visit_minamo() -> void:
+	if current == 0: leave(1)
+
+func leave(destination := -1) -> void:
 	if switching or current == -1: return
 	switching = true
-	call_deferred("_pause_room")
+	call_deferred("_pause_room", destination)
 
-func _pause_room() -> void:
+func _pause_room(destination: int) -> void:
 	var r: Dictionary = rooms[current]
 	if current == 1:
 		r.actor.clear_keys()
@@ -156,8 +166,12 @@ func _pause_room() -> void:
 	r.host.process_mode = Node.PROCESS_MODE_DISABLED
 	r.host.hide()
 	r.view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	if rooms.has(destination):
+		_enter(destination)
+		return
 	_open_menu()
 	switching = false
+	if destination >= 0: choose(destination)
 
 func _exit_tree() -> void:
 	Input.use_accumulated_input = saved_input
