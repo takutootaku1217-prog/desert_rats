@@ -2,7 +2,7 @@
 
 [**スマホで読む PDF**](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Book.pdf)　・　[**向きを変えて見る PC 用図鑑**](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Viewer.zip)　・　[制作元の一覧](Source/)　・　[追加の手順](Add.md)
 
-**11体** の絵から、8方向の姿・動き・ゲーム素材・制作元を探せます。下には以前の試作 **3体** と [本編の仲間・生物](Cast.md) もあります。
+**11体** の絵から、8方向の姿・動き・ゲーム素材・制作元を探せます。下には以前の試作 **4体** と [本編の仲間・生物](Cast.md) もあります。
 
 狼は「青髪オオカミ」「アオカゼオオカミ」でも同じ [23番](Profiles/aogami.md) です。ケムリウロは [31番の改良C](Profiles/kemuri.md) を先に掲載し、旧版も残しています。
 
@@ -26,6 +26,8 @@
 [**カギヅメ**](Profiles/claw.md)　身を低くして踏み込む　[▶ 動画](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Media/Valley.mp4)　[立体原本](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Source/Archive/claw.blend)
 
 [**モリイノシシ**](Profiles/mori.md)　背中を揺らして歩く　[▶ 動画](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Media/Boar.mp4)　[8方向原寸](https://github.com/takutootaku1217-prog/desert_rats/blob/hakobune-pc/PC/Characters/Source/Archive/Mori17/dir_512.png)
+
+[**ホノガーディ**](Profiles/honogardi.md)　湧き立つ炎と噛み込み　[▶ 動画](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Media/Honogardi-Motions.mp4)　[Blender・炎原画・再生成用ZIP](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Source/Honogardi/Honogardi-Studio.zip)
 
 [![以前の試作の一覧](Cards/archive.jpg)](Cast.md)
 

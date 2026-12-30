@@ -20,6 +20,7 @@
 | [ノッポクビ](../Profiles/neck.md) | [立体原本](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Source/Archive/neck.blend) | [2体の透過PNG集](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Source/Archive/Valley-RGBA.zip) |
 | [カギヅメ](../Profiles/claw.md) | [立体原本](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Source/Archive/claw.blend) | [2体の透過PNG集](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Source/Archive/Valley-RGBA.zip) |
 | [図鑑17　モリイノシシ](../Profiles/mori.md) | [8方向原寸](https://github.com/takutootaku1217-prog/desert_rats/blob/hakobune-pc/PC/Characters/Source/Archive/Mori17/dir_512.png) | [歩行シート](https://github.com/takutootaku1217-prog/desert_rats/blob/hakobune-pc/PC/Characters/Source/Archive/Mori17/walk_80.png) |
+| [図鑑32　ホノガーディ](../Profiles/honogardi.md) | [Blender・炎原画・再生成用ZIP](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Source/Honogardi/Honogardi-Studio.zip) | [8方向待機・透過原画ZIP](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Source/Honogardi/Honogardi-Rest-8.zip) |
 
 ## ファイルを開くとき
 

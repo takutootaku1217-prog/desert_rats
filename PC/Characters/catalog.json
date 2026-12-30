@@ -822,6 +822,48 @@
           "Characters/Source/Archive/Mori17/walk_80.tres"
         ]
       ]
+    },
+    {
+      "id": "honogardi",
+      "name": "ホノガーディ",
+      "number": "32",
+      "group": "archive",
+      "role": "炎のたてがみと円盾を持つ護獣",
+      "motion": "湧き立つ炎と噛み込み",
+      "description": "首・背・尾から白黄色の炎が湧き立ち、色面の先で流体的に巻き込み、分裂して消えます。身体の立体座標と深度を使い、向きを変えても炎の時刻が続きます。",
+      "keywords": [
+        "炎ガーディ",
+        "ほのがーでぃ",
+        "Honogardi",
+        "火",
+        "炎",
+        "32",
+        "複合FX",
+        "C案"
+      ],
+      "face": 5,
+      "edition": "炎の身体・C検証版（採用保留）",
+      "hint": "2026-12-30の独立検証版。両側の盾、体枠168px、噛み込みは仮設定。本編・出現・戦闘性能は未採用。",
+      "keys": "実描画動画",
+      "test": "待機、歩行、旋回、通常攻撃を8方向で確認できます。原本の全動作用素材と独立Godot版の回収は別途必要です。",
+      "video": [
+        "8方向の実描画動画",
+        "Characters/Media/Honogardi-Motions.mp4"
+      ],
+      "source": [
+        "Blender・炎原画・再生成用ZIP",
+        "Characters/Source/Honogardi/Honogardi-Studio.zip"
+      ],
+      "sprite": [
+        "8方向待機・透過原画ZIP",
+        "Characters/Source/Honogardi/Honogardi-Rest-8.zip"
+      ],
+      "more": [
+        [
+          "保存内容・仕様・検証限界",
+          "Characters/Source/Honogardi/Record.md"
+        ]
+      ]
     }
   ]
 }
