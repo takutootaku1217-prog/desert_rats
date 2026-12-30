@@ -1,0 +1,5 @@
+# The preserved shader include has a final empty line in the source package.
+Code/fx/Distance.gdshaderinc whitespace=-blank-at-eof
+*.zip binary
+*.mp4 binary
+*.jpg binary

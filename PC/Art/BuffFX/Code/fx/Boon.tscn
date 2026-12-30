@@ -1,0 +1,25 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://fx/Boon.gd" id="1_flux"]
+
+[node name="Boon" type="Node2D"]
+script = ExtResource("1_flux")
+
+[node name="ShadowMount" type="Node2D" parent="."]
+
+[node name="Bounce" type="Sprite2D" parent="."]
+
+[node name="Ground" type="Node2D" parent="."]
+
+[node name="Back" type="Node2D" parent="."]
+
+[node name="ActorMount" type="Node2D" parent="."]
+
+[node name="Rim" type="Sprite2D" parent="."]
+region_enabled = true
+centered = false
+visible = false
+
+[node name="Front" type="Node2D" parent="."]
+
+[node name="Marks" type="Node2D" parent="."]
