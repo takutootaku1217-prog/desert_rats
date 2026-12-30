@@ -22,6 +22,10 @@
 | [図鑑17　モリイノシシ](../Profiles/mori.md) | [8方向原寸](https://github.com/takutootaku1217-prog/desert_rats/blob/hakobune-pc/PC/Characters/Source/Archive/Mori17/dir_512.png) | [歩行シート](https://github.com/takutootaku1217-prog/desert_rats/blob/hakobune-pc/PC/Characters/Source/Archive/Mori17/walk_80.png) |
 | [図鑑32　ホノガーディ](../Profiles/honogardi.md) | [Blender・炎原画・再生成用ZIP](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Source/Honogardi/Honogardi-Studio.zip) | [8方向待機・透過原画ZIP](https://raw.githubusercontent.com/takutootaku1217-prog/desert_rats/hakobune-pc/PC/Characters/Source/Honogardi/Honogardi-Rest-8.zip) |
 
+## 第1地域・野生生物16種
+
+[制作・個体一覧](../Region1.md) ・ [移管台帳](Region1/manifest.json)：新規10体・既存6体差分の制作報告を記録。原本、全モーション、確認映像は移管待ち。
+
 ## ファイルを開くとき
 
 - 黄色目は [通常の立体](yellow.blend) と [採掘用](yellow_pick.blend)。ロボット4体も同じ港の登場順です。画面に使う画像は [PC版の港の仲間帳](../../Hakobune/minamo_cast/) にあります。
