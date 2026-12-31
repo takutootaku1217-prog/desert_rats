@@ -2,7 +2,7 @@
   "schema": "pending-intake-v1",
   "series": "region1",
   "edition": "2026-12-31 独立検証版",
-  "status": "source_files_pending",
+  "status": "review_images_registered_source_files_pending",
   "adoption": "pending",
   "delivery_files": [
     "Region-Studio.zip",
@@ -17,13 +17,17 @@
       "number": "01",
       "name": "ツノハナジカ",
       "edition": "新規制作",
-      "registration": "production_report_confirmed_assets_pending",
+      "registration": "review_images_registered_assets_pending",
       "adoption_status": "pending",
       "files": {
         "asset": "01_stag.zip",
         "video": "01_stag.mp4",
         "eight_views": "01_Views.jpg",
         "motions": "01_Actions.jpg"
+      },
+      "review_images": {
+        "eight_views": "Review/01_Views.jpg",
+        "motions": "Review/01_Actions.jpg"
       }
     },
     {
@@ -31,13 +35,17 @@
       "number": "02",
       "name": "こだまのきりかぶ",
       "edition": "既存原本継承・追加動作差分",
-      "registration": "production_report_confirmed_assets_pending",
+      "registration": "review_images_registered_assets_pending",
       "adoption_status": "pending",
       "files": {
         "asset": "02_stump.zip",
         "video": "02_stump.mp4",
         "eight_views": "02_Views.jpg",
         "motions": "02_Actions.jpg"
+      },
+      "review_images": {
+        "eight_views": "Review/02_Views.jpg",
+        "motions": "Review/02_Actions.jpg"
       }
     },
     {
@@ -45,13 +53,17 @@
       "number": "03",
       "name": "ハナノヨウセイ",
       "edition": "既存原本継承・追加動作差分",
-      "registration": "production_report_confirmed_assets_pending",
+      "registration": "review_images_registered_assets_pending",
       "adoption_status": "pending",
       "files": {
         "asset": "03_bloom.zip",
         "video": "03_bloom.mp4",
         "eight_views": "03_Views.jpg",
         "motions": "03_Actions.jpg"
+      },
+      "review_images": {
+        "eight_views": "Review/03_Views.jpg",
+        "motions": "Review/03_Actions.jpg"
       }
     },
     {
@@ -59,13 +71,17 @@
       "number": "04",
       "name": "モグラモドキ",
       "edition": "既存原本継承・追加動作差分",
-      "registration": "production_report_confirmed_assets_pending",
+      "registration": "review_images_registered_assets_pending",
       "adoption_status": "pending",
       "files": {
         "asset": "04_mole.zip",
         "video": "04_mole.mp4",
         "eight_views": "04_Views.jpg",
         "motions": "04_Actions.jpg"
+      },
+      "review_images": {
+        "eight_views": "Review/04_Views.jpg",
+        "motions": "Review/04_Actions.jpg"
       }
     },
     {
@@ -73,13 +89,17 @@
       "number": "05",
       "name": "ハチミツバチ",
       "edition": "新規制作",
-      "registration": "production_report_confirmed_assets_pending",
+      "registration": "review_images_registered_assets_pending",
       "adoption_status": "pending",
       "files": {
         "asset": "05_bee.zip",
         "video": "05_bee.mp4",
         "eight_views": "05_Views.jpg",
         "motions": "05_Actions.jpg"
+      },
+      "review_images": {
+        "eight_views": "Review/05_Views.jpg",
+        "motions": "Review/05_Actions.jpg"
       }
     },
     {
@@ -87,13 +107,17 @@
       "number": "06",
       "name": "テントウムシ",
       "edition": "新規制作",
-      "registration": "production_report_confirmed_assets_pending",
+      "registration": "review_images_registered_assets_pending",
       "adoption_status": "pending",
       "files": {
         "asset": "06_lady.zip",
         "video": "06_lady.mp4",
         "eight_views": "06_Views.jpg",
         "motions": "06_Actions.jpg"
+      },
+      "review_images": {
+        "eight_views": "Review/06_Views.jpg",
+        "motions": "Review/06_Actions.jpg"
       }
     },
     {
@@ -101,7 +125,7 @@
       "number": "07",
       "name": "ミドリマイマイ",
       "edition": "新規制作",
-      "registration": "production_report_confirmed_assets_pending",
+      "registration": "review_images_registered_assets_pending",
       "adoption_status": "pending",
       "files": {
         "asset": "07_snail.zip",
@@ -109,14 +133,18 @@
         "eight_views": "07_Views.jpg",
         "motions": "07_Actions.jpg"
       },
-      "note": "触角の収縮、腹足の波による逃走。攻撃なし。"
+      "note": "触角の収縮、腹足の波による逃走。攻撃なし。",
+      "review_images": {
+        "eight_views": "Review/07_Views.jpg",
+        "motions": "Review/07_Actions.jpg"
+      }
     },
     {
       "id": "region1-larva",
       "number": "08",
       "name": "ハルアオムシ",
       "edition": "新規制作",
-      "registration": "production_report_confirmed_assets_pending",
+      "registration": "review_images_registered_assets_pending",
       "adoption_status": "pending",
       "files": {
         "asset": "08_larva.zip",
@@ -124,20 +152,28 @@
         "eight_views": "08_Views.jpg",
         "motions": "08_Actions.jpg"
       },
-      "note": "驚き・体節のうねりによる逃走。攻撃なし。"
+      "note": "驚き・体節のうねりによる逃走。攻撃なし。",
+      "review_images": {
+        "eight_views": "Review/08_Views.jpg",
+        "motions": "Review/08_Actions.jpg"
+      }
     },
     {
       "id": "region1-hedge",
       "number": "09",
       "name": "キノミハリネズミ",
       "edition": "新規制作",
-      "registration": "production_report_confirmed_assets_pending",
+      "registration": "review_images_registered_assets_pending",
       "adoption_status": "pending",
       "files": {
         "asset": "09_hedge.zip",
         "video": "09_hedge.mp4",
         "eight_views": "09_Views.jpg",
         "motions": "09_Actions.jpg"
+      },
+      "review_images": {
+        "eight_views": "Review/09_Views.jpg",
+        "motions": "Review/09_Actions.jpg"
       }
     },
     {
@@ -145,13 +181,17 @@
       "number": "10",
       "name": "キノコノコ",
       "edition": "新規制作",
-      "registration": "production_report_confirmed_assets_pending",
+      "registration": "review_images_registered_assets_pending",
       "adoption_status": "pending",
       "files": {
         "asset": "10_cap.zip",
         "video": "10_cap.mp4",
         "eight_views": "10_Views.jpg",
         "motions": "10_Actions.jpg"
+      },
+      "review_images": {
+        "eight_views": "Review/10_Views.jpg",
+        "motions": "Review/10_Actions.jpg"
       }
     },
     {
@@ -159,7 +199,7 @@
       "number": "11",
       "name": "イワゴーレム",
       "edition": "既存原本継承・追加動作差分",
-      "registration": "production_report_confirmed_assets_pending",
+      "registration": "review_images_registered_assets_pending",
       "adoption_status": "pending",
       "files": {
         "asset": "11_golem.zip",
@@ -167,20 +207,28 @@
         "eight_views": "11_Views.jpg",
         "motions": "11_Actions.jpg"
       },
-      "note": "両拳を頭上に振り上げ、同時に振り下ろす。旧片手攻撃を保存。"
+      "note": "両拳を頭上に振り上げ、同時に振り下ろす。旧片手攻撃を保存。",
+      "review_images": {
+        "eight_views": "Review/11_Views.jpg",
+        "motions": "Review/11_Actions.jpg"
+      }
     },
     {
       "id": "region1-hare",
       "number": "12",
       "name": "ハネウサギ",
       "edition": "既存原本継承・追加動作差分",
-      "registration": "production_report_confirmed_assets_pending",
+      "registration": "review_images_registered_assets_pending",
       "adoption_status": "pending",
       "files": {
         "asset": "12_hare.zip",
         "video": "12_hare.mp4",
         "eight_views": "12_Views.jpg",
         "motions": "12_Actions.jpg"
+      },
+      "review_images": {
+        "eight_views": "Review/12_Views.jpg",
+        "motions": "Review/12_Actions.jpg"
       }
     },
     {
@@ -188,13 +236,17 @@
       "number": "13",
       "name": "キノコグモ",
       "edition": "既存原本継承・追加動作差分",
-      "registration": "production_report_confirmed_assets_pending",
+      "registration": "review_images_registered_assets_pending",
       "adoption_status": "pending",
       "files": {
         "asset": "13_spider.zip",
         "video": "13_spider.mp4",
         "eight_views": "13_Views.jpg",
         "motions": "13_Actions.jpg"
+      },
+      "review_images": {
+        "eight_views": "Review/13_Views.jpg",
+        "motions": "Review/13_Actions.jpg"
       }
     },
     {
@@ -202,13 +254,17 @@
       "number": "14",
       "name": "ヒカリバチ",
       "edition": "新規制作",
-      "registration": "production_report_confirmed_assets_pending",
+      "registration": "review_images_registered_assets_pending",
       "adoption_status": "pending",
       "files": {
         "asset": "14_lantern.zip",
         "video": "14_lantern.mp4",
         "eight_views": "14_Views.jpg",
         "motions": "14_Actions.jpg"
+      },
+      "review_images": {
+        "eight_views": "Review/14_Views.jpg",
+        "motions": "Review/14_Actions.jpg"
       }
     },
     {
@@ -216,7 +272,7 @@
       "number": "15",
       "name": "クイシンカズラ",
       "edition": "新規制作",
-      "registration": "production_report_confirmed_assets_pending",
+      "registration": "review_images_registered_assets_pending",
       "adoption_status": "pending",
       "files": {
         "asset": "15_vine.zip",
@@ -224,21 +280,35 @@
         "eight_views": "15_Views.jpg",
         "motions": "15_Actions.jpg"
       },
-      "note": "根を固定し、茎の伸縮・口・舌を使う。"
+      "note": "根を固定し、茎の伸縮・口・舌を使う。",
+      "review_images": {
+        "eight_views": "Review/15_Views.jpg",
+        "motions": "Review/15_Actions.jpg"
+      }
     },
     {
       "id": "region1-tortoise",
       "number": "16",
       "name": "コケガメ",
       "edition": "新規制作",
-      "registration": "production_report_confirmed_assets_pending",
+      "registration": "review_images_registered_assets_pending",
       "adoption_status": "pending",
       "files": {
         "asset": "16_tortoise.zip",
         "video": "16_tortoise.mp4",
         "eight_views": "16_Views.jpg",
         "motions": "16_Actions.jpg"
+      },
+      "review_images": {
+        "eight_views": "Review/16_Views.jpg",
+        "motions": "Review/16_Actions.jpg"
       }
     }
-  ]
+  ],
+  "review_images": {
+    "overview": "Review/Phone16.jpg",
+    "count": 33,
+    "verification": "JPEG format and transfer integrity checked; original production checksums unavailable.",
+    "adoption": "pending"
+  }
 }
